@@ -2153,7 +2153,7 @@ ${code}`;
       fbAuth = firebase.auth();
       fbDb = firebase.firestore();
 fbDb.settings({ experimentalForceLongPolling: true, merge: true });
-      
+    } 
   } catch (e) {
     console.warn('Firebase init note:', e);
   }

@@ -2152,9 +2152,8 @@ ${code}`;
       firebase.initializeApp(firebaseConfig);
       fbAuth = firebase.auth();
       fbDb = firebase.firestore();
-      // Enable offline persistence in Firestore
-      fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    }
+fbDb.settings({ experimentalForceLongPolling: true, merge: true });
+      
   } catch (e) {
     console.warn('Firebase init note:', e);
   }

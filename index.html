@@ -2356,7 +2356,19 @@ ${code}`;
       alert('पासवर्ड किमान ६ अक्षरे किंवा अंकांचा असावा.');
       return;
     }
-
+// नवीन नंबर लॉगिन/रजिस्टर करण्यापूर्वी जुन्या युजरचा लोकल डेटा रिकामा करणे
+const prevUid = localStorage.getItem('dudh_logged_in_uid');
+if (prevUid) {
+  localStorage.removeItem('dudh_profile_v2');
+  localStorage.removeItem('dudh_receipts_v2');
+  localStorage.removeItem('dudh_feeds_v1');
+  localStorage.removeItem('dudh_uchals_v1');
+  receipts = [];
+  feeds = [];
+  uchals = [];
+  profile = { name: '', accNo: '-', dairy: 'दूध संकलन केंद्र', photo: '' };
+}
+    
     try {
       if (authMode === 'register') {
         await fbAuth.createUserWithEmailAndPassword(finalEmail, pass);
@@ -2394,6 +2406,17 @@ ${code}`;
     if (!confirm('तुम्हाला क्लाउड खात्यातून लॉगआउट करायचे का? (तुमचा डेटा क्लाउडवर सुरक्षित राहील)')) return;
     stopRealtimeCloudSync();
     try { localStorage.removeItem('dudh_logged_in_uid'); } catch (e) {}
+      localStorage.removeItem('dudh_profile_v2');
+  localStorage.removeItem('dudh_receipts_v2');
+  localStorage.removeItem('dudh_feeds_v1');
+  localStorage.removeItem('dudh_uchals_v1');
+  receipts = [];
+  feeds = [];
+  uchals = [];
+  profile = { name: '', accNo: '-', dairy: 'दूध संकलन केंद्र', photo: '' };
+  updateHeader();
+  renderAll();
+    
     await fbAuth.signOut();
     showToast('लॉगआउट केले गेले');
   }

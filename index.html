@@ -444,7 +444,7 @@
         <img id="headerAvatar" class="avatar" style="display:none;" alt="फोटो" onclick="event.stopPropagation(); openProfilePhotoViewer();" title="फोटो मोठा पहा">
         <div id="headerInitial" class="avatar" onclick="event.stopPropagation(); openProfilePhotoViewer();" title="फोटो मोठा पहा">दु</div>
         <div class="farmer-title" onclick="openModal('profileModal')">
-          <h1 id="headerFarmerName">निलेश पवार पाटील</h1>
+          <h1 id="headerFarmerName">प्रोफाइल तयार करा</h1>
           <p id="headerSubInfo">खाते नं: - | प्रोफाइल ✎</p>
         </div>
       </div>
@@ -522,7 +522,8 @@
   <div id="receiptList"></div>
   <div id="uchalList" style="display:none;"></div>
   <div id="feedList" style="display:none;"></div>
-  <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:18px;">दूध हिशोब • आवृत्ती v13.0 (दूध उचल व क्लाउड सिंक)</div>
+  <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:18px;">दूध हिशोब • आवृत्ती v14.0 • <strong style="color:#15803d;">ॲप बाय निलेश पाटील</strong>
+    /div>
 </div>
 
 <!-- Dudh Uchal (Milk Advance Money) Modal -->
@@ -876,7 +877,7 @@
   let receipts = [];
   let feeds = [];
   let uchals = [];
-  let profile = {"name":"निलेश पवार पाटील","accNo":"-","dairy":"दूध संकलन केंद्र","photo":""};
+  let profile = {"name":"","accNo":"-","dairy":"दूध संकलन केंद्र","photo":""};
   let currentImgBase64 = '';
   let activeTab = localStorage.getItem('dudh_active_tab') || 'milk';
 
@@ -1488,7 +1489,7 @@
   }
 
   function openProfilePhotoViewer() {
-    document.getElementById('profilePhotoFarmerName').innerText = profile.name || 'निलेश पवार पाटील';
+    document.getElementById('profilePhotoFarmerName').innerText = profile.name || 'शेतकरी प्रोफाइल तयार करा';
     document.getElementById('profilePhotoFarmerSub').innerText = `खाते नं: ${profile.accNo || '-'} | ${profile.dairy || ''}`;
     const imgEl = document.getElementById('profileBigPhotoImg');
     if (profile.photo) {
@@ -1503,7 +1504,7 @@
   }
 
   function updateHeader() {
-    document.getElementById('headerFarmerName').innerText = profile.name || 'निलेश पवार पाटील';
+    document.getElementById('headerFarmerName').innerText = profile.name || 'शेतकरी प्रोफाइल तयार करा';
     document.getElementById('headerSubInfo').innerText = `खाते नं: ${profile.accNo || '-'} | ${profile.dairy || ''}`;
     if (profile.photo) {
       document.getElementById('headerAvatar').src = profile.photo;
@@ -1522,7 +1523,7 @@
   }
 
   function saveProfile() {
-    profile.name = document.getElementById('pName').value.trim() || 'निलेश पवार पाटील';
+    profile.name = document.getElementById('pName').value.trim() || '';
     profile.accNo = document.getElementById('pAccNo').value.trim() || '-';
     profile.dairy = document.getElementById('pDairy').value.trim() || 'दूध संकलन केंद्र';
     localStorage.setItem('dudh_profile_v2', JSON.stringify(profile));

@@ -77,7 +77,7 @@
 
   .container { max-width: 600px; margin: 0 auto; padding: 12px; }
 
-  /* Filter & 3 Summary Boxes */
+  /* Filter & Summary Boxes */
   .card {
     background: var(--card); border-radius: 14px; padding: 13px;
     margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid var(--border);
@@ -107,8 +107,8 @@
     font-size: 12.5px; font-weight: 700; color: #065f46;
   }
 
-  /* Action Bar (3 Action Buttons) */
-  .action-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+  /* Action Bar (4 Action Buttons - 2x2 Grid) */
+  .action-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
   .btn-action {
     padding: 11px 6px; border-radius: 10px; border: none; font-size: 12.5px; font-weight: 700;
     cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: white; text-align: center; line-height: 1.25;
@@ -178,8 +178,8 @@
     text-align: center; margin-bottom: 12px;
   }
   .btn-scan {
-    background: #16a34a; color: white; border: none; padding: 9px 14px; border-radius: 8px;
-    font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    background: #16a34a; color: white; border: none; padding: 9px 10px; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer; width: 100%;
   }
   .btn-submit {
     background: var(--primary); color: white; border: none; width: 100%; padding: 12px;
@@ -192,7 +192,7 @@
     white-space: nowrap;
   }
 
-  /* Feed Item Cards inside Feed Modal */
+  /* Feed Item Cards inside Modals */
   .feed-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .feed-type-btn {
     padding: 10px 8px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc;
@@ -328,7 +328,7 @@
 </head>
 <body>
 
-<!-- Mandatory Full-Screen Login Gate (Shown until user logs in) -->
+<!-- Mandatory Full-Screen Login Gate -->
 <div id="authGateScreen">
   <div class="gate-brand">
     <div class="gate-logo">🥛</div>
@@ -364,7 +364,6 @@
         <button type="button" style="background:none; border:none; color:#1d4ed8; font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:underline;" onclick="openGateForgotPasswordBox()">🔑 पासवर्ड विसरलात? (Gmail वर रिसेट करा)</button>
       </div>
 
-      <!-- Forgot Password Reset Box inside Gate -->
       <div id="gateForgotPasswordBox" style="display:none; margin-top:12px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:11px;">
         <div style="font-size:13px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">📧 पासवर्ड रिसेट लिंक Gmail वर मिळवा</div>
         <p style="font-size:12px; color:#334155; margin-bottom:8px; line-height:1.35;">
@@ -405,7 +404,6 @@
     } catch (e) {}
   })();
 </script>
-
 <!-- Side Drawer (3 Lines Menu) -->
 <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="sideDrawer">
@@ -426,6 +424,12 @@
     </button>
     <button class="drawer-item highlight" onclick="closeDrawer(); openFeedModal();">
       🌾 खुराक नोंद (पेंड / भुसा)
+    </button>
+    <button class="drawer-item" style="background:#fdf2f8; border-color:#fbcfe8; color:#be185d;" onclick="closeDrawer(); openRatibModal();">
+      🏘️ रतीब / ग्राहक हिशोब
+    </button>
+    <button class="drawer-item" style="background:#f0f9ff; border-color:#bae6fd; color:#0369a1;" onclick="closeDrawer(); openVetModal();">
+      💉 गाईचा दवाखाना / औषध खर्च
     </button>
     <button class="drawer-item" onclick="closeDrawer(); openModal('profileModal');">
       👤 शेतकरी प्रोफाइल बदला
@@ -465,7 +469,7 @@
     <button type="button" class="btn-sm" style="background:#1d4ed8; border:none; padding:8px 11px; white-space:nowrap;" onclick="openModal('cloudAuthModal')">लॉगिन करा</button>
   </div>
 
-  <!-- Summary Card with 3 Boxes -->
+  <!-- Summary Card with 4 Boxes -->
   <div class="card">
     <div class="filter-row">
       <select id="monthFilter" onchange="saveFilterState(); renderAll();"></select>
@@ -506,23 +510,24 @@
     </div>
   </div>
 
-  <!-- Action Buttons (Milk Receipt, Dudh Uchal, Khurak) -->
+  <!-- Action Buttons (Milk Receipt, Dudh Uchal, Khurak, Ratib) -->
   <div class="action-grid-3">
     <button class="btn-action btn-add" onclick="openAddModal()"><span>➕</span><span>दूध पावती जोडा</span></button>
     <button class="btn-action btn-uchal-action" onclick="openUchalModal()"><span>💸</span><span>दूध उचल नोंदवा</span></button>
     <button class="btn-action btn-feed-action" onclick="openFeedModal()"><span>🌾</span><span>खुराक नोंदवा</span></button>
+    <button class="btn-action" style="background:#be185d;" onclick="openRatibModal()"><span>🏘️</span><span>रतीब ग्राहक</span></button>
   </div>
   
-<!-- जाहिरात पट्टी (Sponsored Banner) -->
-<div style="margin: 16px 0 8px 0; background: #fffbeb; border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 8px;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-    <span style="font-size: 10px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 4px;">जाहिरात / संपर्क</span>
-    <span style="font-size: 10px; color: #78350f;">येथे क्लिक करून WhatsApp करा ↗</span>
+  <!-- जाहिरात पट्टी (Sponsored Banner) -->
+  <div style="margin: 16px 0 8px 0; background: #fffbeb; border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 8px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+      <span style="font-size: 10px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 4px;">जाहिरात / संपर्क</span>
+      <span style="font-size: 10px; color: #78350f;">येथे क्लिक करून WhatsApp करा ↗</span>
+    </div>
+    <a href="https://wa.me/919175800185?text=नमस्कार%20निलेश,%20मला%20दूध%20हिशोब%20ॲपवर%20जाहिरात%20द्यायची%20आहे." target="_blank" style="text-decoration: none; display: block;">
+      <img src="./ad-banner.png" alt="तुमची जाहिरात येथे द्या" style="width: 100%; max-height: 95px; object-fit: cover; border-radius: 8px; display: block;">
+    </a>
   </div>
-  <a href="https://wa.me/919175800185?text=नमस्कार%20निलेश,%20मला%20दूध%20हिशोब%20ॲपवर%20जाहिरात%20द्यायची%20आहे." target="_blank" style="text-decoration: none; display: block;">
-    <img src="./ad-banner.png" alt="तुमची जाहिरात येथे द्या" style="width: 100%; max-height: 95px; object-fit: cover; border-radius: 8px; display: block;">
-  </a>
-</div>
 
   <!-- Switch Tabs: Milk Receipts vs Dudh Uchal vs Feed Entries -->
   <div class="view-tabs">
@@ -535,9 +540,7 @@
   <div id="uchalList" style="display:none;"></div>
   <div id="feedList" style="display:none;"></div>
 
-
-  <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:18px;">दूध हिशोब • आवृत्ती v14.0 • <strong style="color:#15803d;">ॲप बाय निलेश पाटील</strong>
-  
+  <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:18px;">दूध हिशोब • आवृत्ती v17.0 • <strong style="color:#15803d;">ॲप बाय निलेश पाटील</strong></div>
 </div>
 
 <!-- Dudh Uchal (Milk Advance Money) Modal -->
@@ -620,7 +623,7 @@
   </div>
 </div>
 
-<!-- Add/Edit Receipt Modal -->
+<!-- Add/Edit Receipt Modal (Camera + Gallery) -->
 <div class="modal" id="receiptModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -630,8 +633,12 @@
     <input type="hidden" id="editId">
 
     <div class="scan-box">
+      <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageSelect(event)">
       <input type="file" id="receiptImageInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
-      <button type="button" class="btn-scan" onclick="document.getElementById('receiptImageInput').click()">📷 पावतीचा फोटो निवडा / काढा</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn-scan" style="background:#15803d;" onclick="document.getElementById('receiptCameraInput').click()">📸 कॅमेऱ्याने काढा</button>
+        <button type="button" class="btn-scan" style="background:#0f766e;" onclick="document.getElementById('receiptImageInput').click()">🖼️ गॅलरीमधून निवडा</button>
+      </div>
       <div id="scanStatus" style="font-size:12px; color:#15803d; margin-top:6px; font-weight:600;"></div>
       <img id="previewImg" style="max-height:120px; margin-top:8px; border-radius:8px; display:none;">
     </div>
@@ -700,7 +707,6 @@
     <button class="btn-submit" onclick="saveReceipt()">✅ पावती सेव्ह करा</button>
   </div>
 </div>
-
 <!-- Profile Modal -->
 <div class="modal" id="profileModal">
   <div class="modal-box">
@@ -833,7 +839,6 @@
         <button type="button" style="background:none; border:none; color:#1d4ed8; font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:underline;" onclick="openForgotPasswordBox()">🔑 पासवर्ड विसरलात? (Gmail वर रिसेट करा)</button>
       </div>
 
-      <!-- Forgot Password Reset Box -->
       <div id="forgotPasswordBox" style="display:none; margin-top:12px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:11px;">
         <div style="font-size:13px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">📧 पासवर्ड रिसेट लिंक Gmail वर मिळवा</div>
         <p style="font-size:12px; color:#334155; margin-bottom:8px; line-height:1.35;">
@@ -885,8 +890,190 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- Ratib (Daily Milk Customers) FULL-SCREEN Page -->
+<div class="modal" id="ratibModal" style="padding:0; background:#f3f6f4; align-items:stretch; justify-content:flex-start;">
+  <div style="width:100%; min-height:100vh; max-width:600px; margin:0 auto; background:#f3f6f4; display:flex; flex-direction:column;">
+    <div style="background:linear-gradient(135deg, #9d174d, #be185d); color:white; padding:13px 14px; position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" onclick="closeModal('ratibModal')" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4); padding:6px 11px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;">← मागे</button>
+        <h3 style="font-size:16.5px; font-weight:800; margin:0;">🏘️ रतीब / ग्राहक हिशोब</h3>
+      </div>
+      <button type="button" onclick="openAddRatibCustomerModal()" style="background:#ffffff; color:#be185d; border:none; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">+ नवीन ग्राहक</button>
+    </div>
 
+    <div style="padding:12px; flex:1; padding-bottom:40px;">
+      <div class="card" style="padding:11px; margin-bottom:10px;">
+        <div class="form-row" style="margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>हिशोब महिना</label>
+            <select id="ratibMonthFilter" onchange="renderRatibDashboard()"></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>नोंद दिनांक (रतीब)</label>
+            <input type="date" id="ratibEntryDate" onchange="renderRatibDashboard()">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:10px; padding:9px;">
+            <div style="font-size:11px; color:#9d174d; font-weight:700;">एकूण रतीब दूध</div>
+            <div id="ratibTotalLiters" style="font-size:16.5px; font-weight:800; color:#be185d;">०.० लि.</div>
+          </div>
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:9px;">
+            <div style="font-size:11px; color:#166534; font-weight:700;">एकूण रतीब बिल</div>
+            <div id="ratibTotalAmount" style="font-size:16.5px; font-weight:800; color:#15803d;">₹०</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-submit" style="background:#be185d; margin-top:0; margin-bottom:12px;" onclick="openAddRatibCustomerModal()">➕ नवीन रतीब ग्राहक जोडा</button>
+      <div id="ratibCustomerList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Ratib Customer Modal -->
+<div class="modal" id="ratibCustomerFormModal" style="z-index:280;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="ratibCustFormTitle">👤 नवीन रतीब ग्राहक</h3>
+      <button class="close-btn" onclick="closeModal('ratibCustomerFormModal')">✕</button>
+    </div>
+    <input type="hidden" id="editRatibCustId">
+
+    <div class="form-group">
+      <label>ग्राहकाचे नाव</label>
+      <input type="text" id="rcName" placeholder="उदा. संतोष पाटील">
+    </div>
+    <div class="form-group">
+      <label>मोबाईल नंबर (WhatsApp बिलासाठी)</label>
+      <input type="tel" id="rcPhone" placeholder="उदा. 9876543210">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>रोजचे ठरलेले दूध (लिटर)</label>
+        <input type="number" step="0.25" id="rcDefaultLiters" placeholder="उदा. 1 किंवा 2">
+      </div>
+      <div class="form-group">
+        <label>ठरलेला दर (₹ प्रति लिटर)</label>
+        <input type="number" step="0.5" id="rcRate" placeholder="उदा. 60">
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" style="background:#be185d;" onclick="saveRatibCustomer()">✅ ग्राहक सेव्ह करा</button>
+  </div>
+</div>
+
+<!-- Customer Monthly Bill & Payment Ledger FULL-SCREEN Page -->
+<div class="modal" id="ratibBillModal" style="padding:0; background:#f3f6f4; align-items:stretch; justify-content:flex-start; z-index:270;">
+  <div style="width:100%; min-height:100vh; max-width:600px; margin:0 auto; background:#f3f6f4; display:flex; flex-direction:column;">
+    <div style="background:linear-gradient(135deg, #134e2a, #1b6b3a); color:white; padding:13px 14px; position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+      <button type="button" onclick="closeModal('ratibBillModal')" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4); padding:6px 11px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;">← मागे</button>
+      <h3 id="ratibBillTitle" style="font-size:16px; font-weight:800; margin:0;">🧾 ग्राहक महिना बिल</h3>
+    </div>
+
+    <div style="padding:12px; flex:1; padding-bottom:40px;">
+      <div id="ratibBillSummaryCard" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:12px;"></div>
+
+      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:12.5px; font-weight:800; color:#92400e; margin-bottom:6px;">🥛 कोणत्याही तारखेची कमी-जास्त दूध नोंद करा:</div>
+        <div class="form-row">
+          <input type="date" id="rcCustomDate" style="padding:7px; border-radius:8px; border:1px solid #cbd5e1;">
+          <input type="number" step="0.25" id="rcCustomLiters" placeholder="लिटर (० = खाडा)" style="padding:7px; border-radius:8px; border:1px solid #cbd5e1;">
+        </div>
+        <button type="button" class="btn-submit" style="background:#d97706; padding:8px; font-size:13px; margin-top:6px;" onclick="saveCustomRatibLog()">💾 ही तारीख नोंद सेव्ह करा</button>
+      </div>
+
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">💵 ग्राहकाकडून जमा झालेले पैसे नोंदवा:</div>
+        <div class="form-row">
+          <input type="date" id="rcPayDate" style="padding:7px; border-radius:8px; border:1px solid #cbd5e1;">
+          <input type="number" step="1" id="rcPayAmount" placeholder="जमा रक्कम (₹)" style="padding:7px; border-radius:8px; border:1px solid #cbd5e1;">
+        </div>
+        <button type="button" class="btn-submit" style="background:#1d4ed8; padding:8px; font-size:13px; margin-top:6px;" onclick="saveRatibPayment()">💰 जमा रक्कम सेव्ह करा</button>
+      </div>
+
+      <button type="button" class="btn-submit" style="background:#16a34a; margin-top:0; margin-bottom:12px;" onclick="sendRatibBillWhatsApp()">📲 ग्राहकाला WhatsApp वर बिल पाठवा</button>
+
+      <div class="card" style="padding:10px;">
+        <div style="font-size:13px; font-weight:700; color:#334155; margin-bottom:6px;">📅 या महिन्यातील तारीखवार नोंदी:</div>
+        <div id="ratibBillDailyList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cow Hospital & Medicine Expense FULL-SCREEN Page -->
+<div class="modal" id="vetModal" style="padding:0; background:#f3f6f4; align-items:stretch; justify-content:flex-start;">
+  <div style="width:100%; min-height:100vh; max-width:600px; margin:0 auto; background:#f3f6f4; display:flex; flex-direction:column;">
+    <div style="background:linear-gradient(135deg, #0369a1, #0284c7); color:white; padding:13px 14px; position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" onclick="closeModal('vetModal')" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4); padding:6px 11px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;">← मागे</button>
+        <h3 style="font-size:16px; font-weight:800; margin:0;">💉 गाईचा दवाखाना व औषध खर्च</h3>
+      </div>
+    </div>
+
+    <div style="padding:12px; flex:1; padding-bottom:40px;">
+      <div class="card" style="padding:12px; margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>खर्चाचा महिना निवडा</label>
+          <select id="vetMonthFilter" onchange="renderVetList()"></select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:9px;">
+            <div style="font-size:11px; color:#166534; font-weight:700;">💊 एकूण औषधांचा खर्च</div>
+            <div id="vetMedTotal" style="font-size:16px; font-weight:800; color:#15803d;">₹०</div>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:9px;">
+            <div style="font-size:11px; color:#1e40af; font-weight:700;">🩺 एकूण डॉक्टरची फी</div>
+            <div id="vetDocTotal" style="font-size:16px; font-weight:800; color:#1d4ed8;">₹०</div>
+          </div>
+        </div>
+
+        <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:9px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12.5px; color:#991b1b; font-weight:700;">एकूण दवाखाना खर्च (<span id="vetTotalCount">० नोंदी</span>):</span>
+          <span id="vetTotalAmount" style="font-size:16.5px; font-weight:800; color:#dc2626;">₹०</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:13px; margin-bottom:12px;">
+        <h4 id="vetFormTitle" style="font-size:14.5px; color:#0369a1; margin-bottom:10px;">➕ नवीन खर्च नोंदवा</h4>
+        <input type="hidden" id="editVetId">
+
+      
+                  <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:6px; color:#334155;">खर्च कोणता आहे ते निवडा:</label>
+        <div class="feed-type-grid" id="vetTypeGrid" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="feed-type-btn selected" onclick="selectVetType(this, 'औषधांचा खर्च')">💊 औषधांचा खर्च</button>
+          <button type="button" class="feed-type-btn" onclick="selectVetType(this, 'डॉक्टरची फी')">🩺 डॉक्टरची फी</button>
+        </div>
+        <input type="hidden" id="vType" value="औषधांचा खर्च">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>दिनांक</label>
+            <input type="date" id="vDate">
+          </div>
+          <div class="form-group">
+            <label>खर्च रक्कम (₹)</label>
+            <input type="number" step="1" id="vAmount" placeholder="उदा. 650" style="font-weight:bold; color:#0369a1; font-size:15px;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>डॉक्टरचे नाव / आजार / औषधाचा तपशील</label>
+          <input type="text" id="vNote" placeholder="उदा. डॉ. पाटील - ताप व गोचीड औषध">
+        </div>
+
+        <button type="button" class="btn-submit" style="background:#0369a1; margin-top:2px;" onclick="saveVetExpense()">✅ दवाखाना खर्च सेव्ह करा</button>
+      </div>
+
+      <div style="font-size:13.5px; font-weight:800; color:#334155; margin-bottom:8px;">📋 या महिन्यातील दवाखाना व औषध नोंदी:</div>
+      <div id="vetExpenseList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 <script>
   let receipts = [];
   let feeds = [];
@@ -910,17 +1097,10 @@
     t._timer = setTimeout(() => t.style.display = 'none', duration);
   }
 
-  /* =========================================================
-     ANDROID DOUBLE-BACK EXIT & SMART BACK NAVIGATION
-     - Pressing Back inside any modal/drawer closes that view.
-     - On main screen: 1st Back shows toast "ॲप बंद करण्यासाठी पुन्हा बॅक दाबा"
-       and pops the dummy state so 2nd Back within 2.5s exits the Android Activity cleanly!
-     ========================================================= */
   let lastBackPressTime = 0;
   let pushedGuardCount = 0;
   let ignoreNextPopstate = false;
 
-  // Always ensure at least 1 history guard entry exists so Android WebView routes Back to popstate
   function ensureHistoryGuard() {
     if (pushedGuardCount <= 0) {
       try {
@@ -945,7 +1125,6 @@
     }
   }
 
-  // Re-arm guard on any user tap/scroll if it was consumed earlier (Chrome/WebView requires user activation for reliable popstate)
   ['pointerdown', 'touchstart', 'click'].forEach(evtName => {
     document.addEventListener(evtName, () => {
       if (pushedGuardCount <= 0 && (Date.now() - lastBackPressTime > 2600)) {
@@ -1108,7 +1287,6 @@
     }
   }
 
-  // Initialize root + initial guard state on page load
   try {
     window.history.replaceState({ dudhRoot: true }, '');
     ensureHistoryGuard();
@@ -1122,7 +1300,6 @@
 
     pushedGuardCount = Math.max(0, pushedGuardCount - 1);
 
-    // 1. Close topmost open modal first
     const activeModals = document.querySelectorAll('.modal.active');
     if (activeModals.length > 0) {
       const topModal = activeModals[activeModals.length - 1];
@@ -1131,7 +1308,6 @@
       return;
     }
 
-    // 2. Close open side drawer if open
     const openDrawerEl = document.getElementById('sideDrawer');
     if (openDrawerEl && openDrawerEl.classList.contains('open')) {
       closeDrawer(true);
@@ -1139,20 +1315,16 @@
       return;
     }
 
-    // 3. If user is viewing Feed (खुराक) or Uchal (दूध उचल) tab, go back to Milk Receipts tab first
     if (activeTab === 'feed' || activeTab === 'uchal') {
       switchTab('milk');
       ensureHistoryGuard();
       return;
     }
 
-    // 4. Main screen: Double-back within 2.5 seconds exits the app cleanly
     const now = Date.now();
     if (now - lastBackPressTime > 2500) {
       lastBackPressTime = now;
       showToast('ॲप बंद करण्यासाठी पुन्हा बॅक दाबा', 2400);
-      // Do NOT pushState immediately so a quick 2nd Back press exits Android WebView;
-      // re-arm after 2.5s if user stays in the app
       setTimeout(() => {
         if (Date.now() - lastBackPressTime >= 2450) {
           ensureHistoryGuard();
@@ -1216,7 +1388,6 @@
       image: extractPhotoFromObj(item)
     };
   }
-
   function runDeepAutoRecovery(manualTrigger = false) {
     let recoveredReceipts = [];
     let recoveredFeeds = [];
@@ -1224,7 +1395,6 @@
     let foundKeys = [];
     let standaloneImagesById = {};
 
-    // 1. Scan ALL localStorage keys first so every version's data & photos are collected
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key) continue;
@@ -1232,7 +1402,6 @@
       if (!rawVal) continue;
       foundKeys.push(key);
 
-      // Check if an older version stored receipt photos separately (e.g., dudh_img_12345)
       if (rawVal.startsWith('data:image')) {
         const idPart = key.replace(/^.*?(img|photo|image|pic)_?/i, '');
         if (idPart) standaloneImagesById[idPart] = rawVal;
@@ -1289,14 +1458,12 @@
       } catch (e) {}
     }
 
-    // Attach any standalone images matched by receipt id
     recoveredReceipts.forEach(r => {
       if (!r.image && standaloneImagesById[r.id]) {
         r.image = standaloneImagesById[r.id];
       }
     });
 
-    // 2. Smart Merge & Deduplicate: NEVER drop a photo if any duplicate copy has an image!
     const mergedMap = new Map();
     for (const r of recoveredReceipts) {
       const sig = `${r.date}_${r.shift}_${Number(r.liters).toFixed(2)}_${Number(r.amount).toFixed(2)}`;
@@ -1401,7 +1568,6 @@
       setTimeout(() => window.scrollTo({ top: prevScroll, behavior: 'instant' }), 60);
     }
 
-    // Bind auto-draft saving on receipt & feed modal inputs
     ['rDate','rShift','rType','rSlipNo','rLiters','rFat','rSnf','rLacto','rRate','rAmount'].forEach(fid => {
       const inp = document.getElementById(fid);
       if (inp && !inp._draftBound) {
@@ -1427,7 +1593,6 @@
       }
     });
 
-    // Restore previously open modal if the user refreshed while on a form/detail view
     const savedModalId = localStorage.getItem('dudh_open_modal');
     if (savedModalId) {
       if (savedModalId === 'receiptModal') {
@@ -1466,7 +1631,7 @@
             document.getElementById('fKg').value = fd.fKg || '';
             document.getElementById('fAmount').value = fd.fAmount || '';
             document.getElementById('fNote').value = fd.fNote || '';
-            document.querySelectorAll('.feed-type-btn').forEach(b => {
+            document.querySelectorAll('#feedModal .feed-type-btn').forEach(b => {
               b.classList.toggle('selected', b.innerText.includes(fd.fType || 'गोळी पेंड'));
             });
           } catch (e) {}
@@ -1496,12 +1661,15 @@
         } else {
           saveActiveModalState(null);
         }
+      } else if (savedModalId === 'ratibModal') {
+        openRatibModal();
+      } else if (savedModalId === 'vetModal') {
+        openVetModal();
       } else if (document.getElementById(savedModalId)) {
         openModal(savedModalId);
       }
     }
   }
-
   function openProfilePhotoViewer() {
     document.getElementById('profilePhotoFarmerName').innerText = profile.name || 'शेतकरी प्रोफाइल तयार करा';
     document.getElementById('profilePhotoFarmerSub').innerText = `खाते नं: ${profile.accNo || '-'} | ${profile.dairy || ''}`;
@@ -1722,7 +1890,7 @@
 
   /* Milk Receipt Functions */
   function openAddModal() {
-    document.getElementById('editId').value = '';
+      document.getElementById('editId').value = '';
     document.getElementById('modalTitle').innerText = 'नवीन दूध पावती जोडा';
     document.getElementById('rDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('rShift').value = new Date().getHours() < 14 ? 'सकाळ' : 'संध्याकाळ';
@@ -1743,9 +1911,7 @@
   function calcAmount() {
     const l = parseFloat(document.getElementById('rLiters').value) || 0;
     const r = parseFloat(document.getElementById('rRate').value) || 0;
-    if (l > 0 && r > 0) {
-      document.getElementById('rAmount').value = (l * r).toFixed(2);
-    }
+    if (l > 0 && r > 0) document.getElementById('rAmount').value = (l * r).toFixed(2);
   }
 
   function compressImage(file, maxDimension, quality, enhanceContrast, callback) {
@@ -1754,12 +1920,10 @@
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement('canvas');
-        const longestSide = Math.max(img.width, img.height);
-        const scale = Math.min(1, maxDimension / longestSide);
+        const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         callback(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = event.target.result;
@@ -1796,20 +1960,12 @@
       amount: parseFloat(document.getElementById('rAmount').value) || 0,
       image: currentImgBase64
     };
-    if (!item.date || item.liters <= 0) {
-      alert('कृपया दिनांक आणि लिटर अचूक भरा.');
-      return;
-    }
+    if (!item.date || item.liters <= 0) { alert('कृपया दिनांक आणि लिटर अचूक भरा.'); return; }
     const idx = receipts.findIndex(r => r.id === id);
-    if (idx > -1) receipts[idx] = item;
-    else receipts.unshift(item);
-
+    if (idx > -1) receipts[idx] = item; else receipts.unshift(item);
     localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
     syncReceiptToCloud(item);
-    populateMonths();
-    renderAll();
-    switchTab('milk');
-    closeModal('receiptModal');
+    populateMonths(); renderAll(); switchTab('milk'); closeModal('receiptModal');
     showToast('पावती सेव्ह झाली!');
   }
 
@@ -1840,8 +1996,7 @@
     if (!confirm('ही पावती कायमची काढून टाकायची का?')) return;
     receipts = receipts.filter(r => r.id !== id);
     localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
-    deleteReceiptFromCloud(id);
-    renderAll();
+    deleteReceiptFromCloud(id); renderAll();
     showToast('पावती काढून टाकली');
   }
 
@@ -1871,21 +2026,15 @@
 
     let totL = 0, totAmt = 0, totFat = 0, fatCount = 0;
     filteredMilk.forEach(r => {
-      totL += r.liters;
-      totAmt += r.amount;
+      totL += r.liters; totAmt += r.amount;
       if (r.fat > 0) { totFat += r.fat; fatCount++; }
     });
 
     let totFeedAmt = 0, totFeedKg = 0;
-    filteredFeed.forEach(f => {
-      totFeedAmt += f.amount;
-      totFeedKg += f.kg;
-    });
+    filteredFeed.forEach(f => { totFeedAmt += f.amount; totFeedKg += f.kg; });
 
     let totUchalAmt = 0;
-    filteredUchal.forEach(u => {
-      totUchalAmt += u.amount;
-    });
+    filteredUchal.forEach(u => { totUchalAmt += u.amount; });
 
     const avgRate = totL > 0 ? (totAmt / totL).toFixed(1) : '0';
     const avgFat = fatCount > 0 ? (totFat / fatCount).toFixed(1) : '0';
@@ -1907,7 +2056,6 @@
     document.getElementById('uchalTabCount').innerText = toMarathiDigits(filteredUchal.length);
     document.getElementById('feedTabCount').innerText = toMarathiDigits(filteredFeed.length);
 
-    // Render Milk List
     const listEl = document.getElementById('receiptList');
     if (filteredMilk.length === 0) {
       listEl.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:25px;">या कालावधीत एकही दूध पावती नोंदवलेली नाही.</div>`;
@@ -1943,7 +2091,6 @@
       `).join('');
     }
 
-    // Render Dudh Uchal List
     const uchalEl = document.getElementById('uchalList');
     if (filteredUchal.length === 0) {
       uchalEl.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:25px;">या कालावधीत एकही दूध उचल नोंद केलेली नाही.</div>`;
@@ -1970,7 +2117,6 @@
       `).join('');
     }
 
-    // Render Feed List
     const feedEl = document.getElementById('feedList');
     if (filteredFeed.length === 0) {
       feedEl.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:25px;">या कालावधीत एकही खुराक नोंद केलेली नाही.</div>`;
@@ -2003,25 +2149,20 @@
   }
 
   let currentZoomLevel = 1;
-
   function openReceiptDetail(id) {
     const r = receipts.find(x => x.id === id);
     if (!r) return;
-    lastOpenedReceiptId = id;
-    currentZoomLevel = 1;
+    lastOpenedReceiptId = id; currentZoomLevel = 1;
     document.getElementById('detailModalTitle').innerText = `🧾 पावती तपशील (${formatMarathiDate(r.date)})`;
-
     const imgEl = document.getElementById('detailZoomImg');
     if (r.image) {
-      imgEl.src = r.image;
-      imgEl.style.transform = 'scale(1)';
+      imgEl.src = r.image; imgEl.style.transform = 'scale(1)';
       document.getElementById('detailPhotoSection').style.display = 'block';
       document.getElementById('detailNoPhotoBox').style.display = 'none';
     } else {
       document.getElementById('detailPhotoSection').style.display = 'none';
       document.getElementById('detailNoPhotoBox').style.display = 'block';
     }
-
     document.getElementById('detailInfoTable').innerHTML = `
       <tr><td>दिनांक व वेळ</td><td>${formatMarathiDate(r.date)} (${r.shift})</td></tr>
       <tr><td>पावती क्र. / खाते नं.</td><td>${r.slipNo ? toMarathiDigits(r.slipNo) : '-'} (खाते: ${toMarathiDigits(profile.accNo)})</td></tr>
@@ -2033,103 +2174,53 @@
       <tr><td>दर (प्रति लिटर)</td><td>₹${toMarathiDigits(r.rate.toFixed(2))}</td></tr>
       <tr style="background:#f0fdf4;"><td><strong>एकूण जमा रक्कम</strong></td><td style="color:#1b6b3a; font-size:16px;"><strong>₹${toMarathiDigits(r.amount.toFixed(2))}</strong></td></tr>
     `;
-
-    document.getElementById('detailEditBtn').onclick = function() {
-      closeModal('receiptDetailModal');
-      editReceipt(r.id);
-    };
-
+    
+    document.getElementById('detailEditBtn').onclick = function() { closeModal('receiptDetailModal'); editReceipt(r.id); };
     openModal('receiptDetailModal');
   }
-
   function changePhotoZoom(delta) {
     currentZoomLevel = Math.min(3.5, Math.max(1, +(currentZoomLevel + delta).toFixed(2)));
-    const imgEl = document.getElementById('detailZoomImg');
-    imgEl.style.transform = `scale(${currentZoomLevel})`;
+    document.getElementById('detailZoomImg').style.transform = `scale(${currentZoomLevel})`;
   }
+  function resetPhotoZoom() { currentZoomLevel = 1; document.getElementById('detailZoomImg').style.transform = 'scale(1)'; }
 
-  function resetPhotoZoom() {
-    currentZoomLevel = 1;
-    document.getElementById('detailZoomImg').style.transform = 'scale(1)';
-  }
-
-  /* Backup Functions */
   function getCompactBackupString() {
     const slimReceipts = receipts.map(({ image, ...rest }) => rest);
-    return JSON.stringify({ profile, receipts: slimReceipts, feeds, uchals });
+    return JSON.stringify({ profile, receipts: slimReceipts, feeds, uchals, ratibCustomers, ratibLogs, ratibPayments, vetExpenses });
   }
-
   function copyBackupCode() {
     const code = getCompactBackupString();
-    navigator.clipboard.writeText(code).then(() => {
-      showToast('बॅकअप कोड कॉपी झाला! WhatsApp वर पेस्ट करून ठेवा.');
-    }).catch(() => {
-      document.getElementById('restoreText').value = code;
-      showToast('खालच्या बॉक्समधून कोड सिलेक्ट करून Copy करा.');
-    });
+    navigator.clipboard.writeText(code).then(() => showToast('बॅकअप कोड कॉपी झाला! WhatsApp वर पेस्ट करून ठेवा.'))
+      .catch(() => { document.getElementById('restoreText').value = code; showToast('खालच्या बॉक्समधून कोड Copy करा.'); });
   }
-
   function backupToWhatsApp() {
-    const code = getCompactBackupString();
-    const msg = `DUDH_HISHOB_BACKUP:
-${code}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/?text=${encodeURIComponent('DUDH_HISHOB_BACKUP:\n' + getCompactBackupString())}`, '_blank');
   }
-
   function restoreFromText() {
-    let raw = document.getElementById('restoreText').value.trim();
-    raw = raw.replace(/^DUDH_HISHOB_BACKUP:\s*/i, '');
+    let raw = document.getElementById('restoreText').value.trim().replace(/^DUDH_HISHOB_BACKUP:\s*/i, '');
     try {
       const data = JSON.parse(raw);
-      if (Array.isArray(data.receipts)) {
-        receipts = data.receipts.map((x, i) => normalizeReceipt(x, i)).filter(Boolean);
-        localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
-      }
-      if (Array.isArray(data.feeds)) {
-        feeds = data.feeds;
-        localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds));
-      }
-      if (Array.isArray(data.uchals)) {
-        uchals = data.uchals;
-        localStorage.setItem('dudh_uchals_v1', JSON.stringify(uchals));
-      }
-      if (data.profile) {
-        profile = data.profile;
-        localStorage.setItem('dudh_profile_v2', JSON.stringify(profile));
-      }
-      // Prevent WebView pull-to-refresh gesture while any modal is open
-  let touchStartY = 0;
-  document.addEventListener('touchstart', function(e) {
-    if (e.touches && e.touches.length === 1) {
-      touchStartY = e.touches[0].clientY;
-    }
-  }, { passive: true });
+      if (Array.isArray(data.receipts)) { receipts = data.receipts.map((x, i) => normalizeReceipt(x, i)).filter(Boolean); localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts)); }
+      if (Array.isArray(data.feeds)) { feeds = data.feeds; localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds)); }
+      if (Array.isArray(data.uchals)) { uchals = data.uchals; localStorage.setItem('dudh_uchals_v1', JSON.stringify(uchals)); }
+      if (Array.isArray(data.ratibCustomers)) { ratibCustomers = data.ratibCustomers; localStorage.setItem('dudh_ratib_customers_v1', JSON.stringify(ratibCustomers)); }
+      if (Array.isArray(data.ratibLogs)) { ratibLogs = data.ratibLogs; localStorage.setItem('dudh_ratib_logs_v1', JSON.stringify(ratibLogs)); }
+      if (Array.isArray(data.ratibPayments)) { ratibPayments = data.ratibPayments; localStorage.setItem('dudh_ratib_payments_v1', JSON.stringify(ratibPayments)); }
+      if (Array.isArray(data.vetExpenses)) { vetExpenses = data.vetExpenses; localStorage.setItem('dudh_vet_expenses_v1', JSON.stringify(vetExpenses)); }
+      if (data.profile) { profile = data.profile; localStorage.setItem('dudh_profile_v2', JSON.stringify(profile)); }
+      init(); closeModal('backupModal'); showToast('✅ सर्व जुना हिशोब व नोंदी परत आल्या आहेत!');
+    } catch (e) { alert('कृपया योग्य बॅकअप कोड पेस्ट करा.'); }
+  }
 
-  document.addEventListener('touchmove', function(e) {
-    const openModalEl = document.querySelector('.modal.active');
-    if (openModalEl && e.touches && e.touches.length === 1) {
-      const box = openModalEl.querySelector('.modal-box, .zoom-viewer-box');
-      const dy = e.touches[0].clientY - touchStartY;
-      if (dy > 0 && (!box || box.scrollTop <= 0)) {
-        e.preventDefault();
-      }
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => { if (e.touches && e.touches.length === 1) touchStartY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    const m = document.querySelector('.modal.active');
+    if (m && e.touches && e.touches.length === 1) {
+      const box = m.querySelector('.modal-box, .zoom-viewer-box');
+      if ((e.touches[0].clientY - touchStartY) > 0 && (!box || box.scrollTop <= 0)) e.preventDefault();
     }
   }, { passive: false });
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-
-  init();
-      closeModal('backupModal');
-      showToast('✅ सर्व जुना हिशोब व खुराक नोंदी परत आल्या आहेत!');
-    } catch (e) {
-      alert('कृपया योग्य बॅकअप कोड पेस्ट करा.');
-    }
-  }
-
   /* =========================================================
      GOOGLE FIREBASE CLOUD ENGINE (Auth + Firestore Sync)
      ========================================================= */
@@ -2142,29 +2233,21 @@ ${code}`;
     appId: "1:992918487272:web:e71fece81f8532dd4e095d"
   };
 
-  let fbAuth = null;
-  let fbDb = null;
-  let currentCloudUser = null;
-  let authMode = 'login';
-
+  let fbAuth = null, fbDb = null, currentCloudUser = null, authMode = 'login';
   try {
     if (window.firebase) {
       firebase.initializeApp(firebaseConfig);
       fbAuth = firebase.auth();
       fbDb = firebase.firestore();
-fbDb.settings({ experimentalForceLongPolling: true, merge: true });
-    } 
-  } catch (e) {
-    console.warn('Firebase init note:', e);
-  }
+      fbDb.settings({ experimentalForceLongPolling: true, merge: true });
+    }
+  } catch (e) {}
 
   function setAuthMode(mode) {
     authMode = mode;
     document.getElementById('authModeLogin').classList.toggle('active', mode === 'login');
     document.getElementById('authModeRegister').classList.toggle('active', mode === 'register');
-    document.getElementById('authSubmitBtn').innerText = mode === 'login'
-      ? '🔐 लॉगिन करा'
-      : '✨ नवीन खाते तयार करा';
+    document.getElementById('authSubmitBtn').innerText = mode === 'login' ? '🔐 लॉगिन करा' : '✨ नवीन खाते तयार करा';
     const fpBox = document.getElementById('forgotPasswordBox');
     if (fpBox) fpBox.style.display = 'none';
   }
@@ -2173,41 +2256,29 @@ fbDb.settings({ experimentalForceLongPolling: true, merge: true });
     const fpBox = document.getElementById('forgotPasswordBox');
     fpBox.style.display = 'block';
     const curVal = (document.getElementById('authIdentifier').value || '').trim();
-    if (curVal.includes('@') && !curVal.endsWith('@dudhhishobh.app')) {
-      document.getElementById('resetEmailInput').value = curVal;
-    }
+    if (curVal.includes('@') && !curVal.endsWith('@dudhhishobh.app')) document.getElementById('resetEmailInput').value = curVal;
     document.getElementById('resetEmailInput').focus();
   }
 
   async function sendPasswordResetToGmail() {
     if (!fbAuth) { alert('Firebase लोड झाले नाही, कृपया इंटरनेट तपासा.'); return; }
     const email = (document.getElementById('resetEmailInput').value || '').trim();
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      alert('कृपया तुमचा अचूक Gmail आयडी टाका (उदा. name@gmail.com).');
-      return;
-    }
+    if (!email || !email.includes('@') || !email.includes('.')) { alert('कृपया तुमचा अचूक Gmail आयडी टाका.'); return; }
     try {
       await fbAuth.sendPasswordResetEmail(email);
       document.getElementById('forgotPasswordBox').style.display = 'none';
-      alert('✅ पासवर्ड रिसेट लिंक तुमच्या ' + email + ' या ईमेलवर पाठवली आहे! कृपया Gmail उघडून नवीन पासवर्ड सेट करा (न दिसल्यास Spam फोल्डरही तपासा).');
+      alert('✅ पासवर्ड रिसेट लिंक तुमच्या ' + email + ' या ईमेलवर पाठवली आहे!');
     } catch (err) {
-      if (err.code === 'auth/user-not-found') {
-        alert('हा Gmail आयडी या ॲपमध्ये रजिस्टर नाही. कृपया प्रथम या Gmail ने "नवीन खाते (Register)" तयार करा.');
-      } else {
-        alert('ईमेल पाठवताना त्रुटी: ' + err.message);
-      }
+      alert(err.code === 'auth/user-not-found' ? 'हा Gmail आयडी या ॲपमध्ये रजिस्टर नाही.' : ('त्रुटी: ' + err.message));
     }
   }
 
   let gateAuthMode = 'login';
-
   function setGateAuthMode(mode) {
     gateAuthMode = mode;
     document.getElementById('gateModeLogin').classList.toggle('active', mode === 'login');
     document.getElementById('gateModeRegister').classList.toggle('active', mode === 'register');
-    document.getElementById('gateSubmitBtn').innerText = mode === 'login'
-      ? '🔐 लॉगिन करा'
-      : '✨ नवीन खाते तयार करा';
+    document.getElementById('gateSubmitBtn').innerText = mode === 'login' ? '🔐 लॉगिन करा' : '✨ नवीन खाते तयार करा';
     const fp = document.getElementById('gateForgotPasswordBox');
     if (fp) fp.style.display = 'none';
   }
@@ -2216,29 +2287,20 @@ fbDb.settings({ experimentalForceLongPolling: true, merge: true });
     const fpBox = document.getElementById('gateForgotPasswordBox');
     fpBox.style.display = 'block';
     const curVal = (document.getElementById('gateIdentifier').value || '').trim();
-    if (curVal.includes('@') && !curVal.endsWith('@dudhhishobh.app')) {
-      document.getElementById('gateResetEmailInput').value = curVal;
-    }
+    if (curVal.includes('@') && !curVal.endsWith('@dudhhishobh.app')) document.getElementById('gateResetEmailInput').value = curVal;
     document.getElementById('gateResetEmailInput').focus();
   }
 
   async function sendGatePasswordResetToGmail() {
     if (!fbAuth) { alert('Firebase लोड झाले नाही, कृपया इंटरनेट तपासा.'); return; }
     const email = (document.getElementById('gateResetEmailInput').value || '').trim();
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      alert('कृपया तुमचा अचूक Gmail आयडी टाका (उदा. name@gmail.com).');
-      return;
-    }
+    if (!email || !email.includes('@') || !email.includes('.')) { alert('कृपया तुमचा अचूक Gmail आयडी टाका.'); return; }
     try {
       await fbAuth.sendPasswordResetEmail(email);
       document.getElementById('gateForgotPasswordBox').style.display = 'none';
-      alert('✅ पासवर्ड रिसेट लिंक तुमच्या ' + email + ' या ईमेलवर पाठवली आहे! कृपया Gmail उघडून नवीन पासवर्ड सेट करा (न दिसल्यास Spam फोल्डरही तपासा).');
+      alert('✅ पासवर्ड रिसेट लिंक तुमच्या ' + email + ' या ईमेलवर पाठवली आहे!');
     } catch (err) {
-      if (err.code === 'auth/user-not-found') {
-        alert('हा Gmail आयडी या ॲपमध्ये रजिस्टर नाही. कृपया प्रथम या Gmail ने "नवीन खाते (Register)" तयार करा.');
-      } else {
-        alert('ईमेल पाठवताना त्रुटी: ' + err.message);
-      }
+      alert(err.code === 'auth/user-not-found' ? 'हा Gmail आयडी या ॲपमध्ये रजिस्टर नाही.' : ('त्रुटी: ' + err.message));
     }
   }
 
@@ -2246,101 +2308,56 @@ fbDb.settings({ experimentalForceLongPolling: true, merge: true });
     if (!fbAuth) { alert('Firebase लोड झाले नाही, कृपया इंटरनेट तपासा.'); return; }
     const rawId = (document.getElementById('gateIdentifier').value || '').trim();
     const pass = (document.getElementById('gatePassword').value || '').trim();
-
-    if (!rawId) {
-      alert('कृपया तुमचा Gmail आयडी किंवा १०-अंकी मोबाईल नंबर टाका.');
-      return;
-    }
-
+    if (!rawId) { alert('कृपया तुमचा Gmail आयडी किंवा १०-अंकी मोबाईल नंबर टाका.'); return; }
     let finalEmail = '';
     const digitsOnly = rawId.replace(/\D/g, '');
-    if (rawId.includes('@')) {
-      finalEmail = rawId.toLowerCase();
-    } else if (digitsOnly.length === 10) {
-      finalEmail = `${digitsOnly}@dudhhishobh.app`;
-    } else {
-      alert('कृपया अचूक Gmail आयडी (उदा. name@gmail.com) किंवा १० अंकी मोबाईल नंबर टाका.');
-      return;
-    }
+    if (rawId.includes('@')) finalEmail = rawId.toLowerCase();
+    else if (digitsOnly.length === 10) finalEmail = `${digitsOnly}@dudhhishobh.app`;
+    else { alert('कृपया अचूक Gmail आयडी किंवा १० अंकी मोबाईल नंबर टाका.'); return; }
+    if (pass.length < 6) { alert('पासवर्ड किमान ६ अक्षरे किंवा अंकांचा असावा.'); return; }
 
-    if (pass.length < 6) {
-      alert('पासवर्ड किमान ६ अक्षरे किंवा अंकांचा असावा.');
-      return;
-    }
-
-    const btn = document.getElementById('gateSubmitBtn');
-    const oldText = btn.innerText;
-    btn.disabled = true;
-    btn.innerText = '⏳ कृपया थांबा...';
-
+    const btn = document.getElementById('gateSubmitBtn'), oldText = btn.innerText;
+    btn.disabled = true; btn.innerText = '⏳ कृपया थांबा...';
     try {
-      if (gateAuthMode === 'register') {
-        await fbAuth.createUserWithEmailAndPassword(finalEmail, pass);
-        showToast('✅ नवीन खाते तयार झाले!');
-      } else {
-        await fbAuth.signInWithEmailAndPassword(finalEmail, pass);
-        showToast('✅ लॉगिन यशस्वी!');
-      }
+      if (gateAuthMode === 'register') { await fbAuth.createUserWithEmailAndPassword(finalEmail, pass); showToast('✅ नवीन खाते तयार झाले!'); }
+      else { await fbAuth.signInWithEmailAndPassword(finalEmail, pass); showToast('✅ लॉगिन यशस्वी!'); }
     } catch (err) {
-      if (err.code === 'auth/email-already-in-use') {
-        alert('हा Gmail आयडी किंवा मोबाईल नंबर आधीच रजिस्टर आहे. कृपया "लॉगिन (Login)" निवडा.');
-      } else if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
-        alert('Gmail/मोबाईल किंवा पासवर्ड चुकीचा आहे. पासवर्ड विसरला असल्यास खालील "पासवर्ड विसरलात?" वर टॅप करा.');
-      } else {
-        alert('त्रुटी: ' + err.message);
-      }
-    } finally {
-      btn.disabled = false;
-      btn.innerText = oldText;
-    }
+      if (err.code === 'auth/email-already-in-use') alert('हा आयडी आधीच रजिस्टर आहे. कृपया "लॉगिन (Login)" निवडा.');
+      else if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') alert('Gmail/मोबाईल किंवा पासवर्ड चुकीचा आहे.');
+      else alert('त्रुटी: ' + err.message);
+    } finally { btn.disabled = false; btn.innerText = oldText; }
   }
 
   function updateCloudUI(user) {
     currentCloudUser = user;
-    const dot = document.getElementById('cloudDot');
-    const txt = document.getElementById('cloudStatusText');
-    const banner = document.getElementById('cloudLoginBanner');
-    const loggedInView = document.getElementById('cloudLoggedInView');
-    const loggedOutView = document.getElementById('cloudLoggedOutView');
-    const gateScreen = document.getElementById('authGateScreen');
-    const gateLoading = document.getElementById('gateLoadingState');
-    const gateForm = document.getElementById('gateAuthForm');
-
+    const dot = document.getElementById('cloudDot'), txt = document.getElementById('cloudStatusText'), banner = document.getElementById('cloudLoginBanner');
+    const loggedInView = document.getElementById('cloudLoggedInView'), loggedOutView = document.getElementById('cloudLoggedOutView');
+    const gateScreen = document.getElementById('authGateScreen'), gateLoading = document.getElementById('gateLoadingState'), gateForm = document.getElementById('gateAuthForm');
     if (user) {
       try { localStorage.setItem('dudh_logged_in_uid', user.uid); } catch (e) {}
       if (gateScreen) gateScreen.style.display = 'none';
-      dot.classList.add('online');
-      txt.innerText = '☁️ सिंक चालू (खाते पहा)';
+      dot.classList.add('online'); txt.innerText = '☁️ सिंक चालू (खाते पहा)';
       if (banner) banner.style.display = 'none';
-      loggedInView.style.display = 'block';
-      loggedOutView.style.display = 'none';
-      const displayId = user.email && user.email.endsWith('@dudhhishobh.app')
-        ? ('मोबाईल: ' + user.email.replace('@dudhhishobh.app', ''))
-        : (user.email || user.displayName || user.uid);
-      document.getElementById('loggedInUserEmail').innerText = displayId;
+      loggedInView.style.display = 'block'; loggedOutView.style.display = 'none';
+      document.getElementById('loggedInUserEmail').innerText = (user.email && user.email.endsWith('@dudhhishobh.app')) ? ('मोबाईल: ' + user.email.replace('@dudhhishobh.app', '')) : (user.email || user.displayName || user.uid);
     } else {
       if (gateScreen) gateScreen.style.display = 'flex';
       if (gateLoading) gateLoading.style.display = 'none';
       if (gateForm) gateForm.style.display = 'block';
-      dot.classList.remove('online');
-      txt.innerText = '☁️ क्लाउड लॉगिन';
+      dot.classList.remove('online'); txt.innerText = '☁️ क्लाउड लॉगिन';
       if (banner) banner.style.display = 'flex';
-      loggedInView.style.display = 'none';
-      loggedOutView.style.display = 'block';
+      loggedInView.style.display = 'none'; loggedOutView.style.display = 'block';
     }
   }
 
   async function loginWithGoogle() {
     if (!fbAuth) { alert('Firebase लोड झाले नाही, कृपया इंटरनेट तपासा.'); return; }
-    const provider = new firebase.auth.GoogleAuthProvider();
     try {
-      await fbAuth.signInWithPopup(provider);
-      closeModal('cloudAuthModal');
-      showToast('✅ Gmail ने यशस्वी लॉगिन झाले!');
+      await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      closeModal('cloudAuthModal'); showToast('✅ Gmail ने यशस्वी लॉगिन झाले!');
     } catch (err) {
-      alert('या APK मध्ये Google पॉप-अप ब्लॉक आहे. कृपया वरच्या बॉक्समध्ये तुमचा Gmail आयडी व पासवर्ड टाकून "नवीन खाते (Register)" तयार करा — त्यामुळे पासवर्ड विसरल्यास Gmail वर रिसेट लिंकही मिळेल!');
-      setAuthMode('register');
-      document.getElementById('authIdentifier').focus();
+      alert('या APK मध्ये Google पॉप-अप ब्लॉक आहे. कृपया वरच्या बॉक्समध्ये तुमचा Gmail आयडी व पासवर्ड टाकून "नवीन खाते (Register)" तयार करा!');
+      setAuthMode('register'); document.getElementById('authIdentifier').focus();
     }
   }
 
@@ -2348,218 +2365,92 @@ fbDb.settings({ experimentalForceLongPolling: true, merge: true });
     if (!fbAuth) { alert('Firebase लोड झाले नाही, कृपया इंटरनेट तपासा.'); return; }
     const rawId = (document.getElementById('authIdentifier').value || '').trim();
     const pass = (document.getElementById('authPassword').value || '').trim();
-
-    if (!rawId) {
-      alert('कृपया तुमचा Gmail आयडी किंवा १०-अंकी मोबाईल नंबर टाका.');
-      return;
-    }
-
+    if (!rawId) { alert('कृपया तुमचा Gmail आयडी किंवा १०-अंकी मोबाईल नंबर टाका.'); return; }
     let finalEmail = '';
     const digitsOnly = rawId.replace(/\D/g, '');
-    if (rawId.includes('@')) {
-      finalEmail = rawId.toLowerCase();
-    } else if (digitsOnly.length === 10) {
-      finalEmail = `${digitsOnly}@dudhhishobh.app`;
-    } else {
-      alert('कृपया अचूक Gmail आयडी (उदा. name@gmail.com) किंवा १० अंकी मोबाईल नंबर टाका.');
-      return;
-    }
+    if (rawId.includes('@')) finalEmail = rawId.toLowerCase();
+    else if (digitsOnly.length === 10) finalEmail = `${digitsOnly}@dudhhishobh.app`;
+    else { alert('कृपया अचूक Gmail आयडी किंवा १० अंकी मोबाईल नंबर टाका.'); return; }
+    if (pass.length < 6) { alert('पासवर्ड किमान ६ अक्षरे किंवा अंकांचा असावा.'); return; }
 
-    if (pass.length < 6) {
-      alert('पासवर्ड किमान ६ अक्षरे किंवा अंकांचा असावा.');
-      return;
+    if (localStorage.getItem('dudh_logged_in_uid')) {
+      ['dudh_profile_v2','dudh_receipts_v2','dudh_feeds_v1','dudh_uchals_v1','dudh_ratib_customers_v1','dudh_ratib_logs_v1','dudh_ratib_payments_v1','dudh_vet_expenses_v1'].forEach(k => localStorage.removeItem(k));
+      receipts = []; feeds = []; uchals = []; ratibCustomers = []; ratibLogs = []; ratibPayments = []; vetExpenses = [];
+      profile = { name: '', accNo: '-', dairy: 'दूध संकलन केंद्र', photo: '' };
     }
-// नवीन नंबर लॉगिन/रजिस्टर करण्यापूर्वी जुन्या युजरचा लोकल डेटा रिकामा करणे
-const prevUid = localStorage.getItem('dudh_logged_in_uid');
-if (prevUid) {
-  localStorage.removeItem('dudh_profile_v2');
-  localStorage.removeItem('dudh_receipts_v2');
-  localStorage.removeItem('dudh_feeds_v1');
-  localStorage.removeItem('dudh_uchals_v1');
-  receipts = [];
-  feeds = [];
-  uchals = [];
-  profile = { name: '', accNo: '-', dairy: 'दूध संकलन केंद्र', photo: '' };
-}
-    
     try {
-      if (authMode === 'register') {
-        await fbAuth.createUserWithEmailAndPassword(finalEmail, pass);
-        showToast('✅ नवीन खाते तयार झाले आणि डेटा क्लाउडवर सेव्ह झाला!');
-      } else {
-        await fbAuth.signInWithEmailAndPassword(finalEmail, pass);
-        showToast('✅ लॉगिन यशस्वी! क्लाउड डेटा लोड होत आहे...');
-      }
+      if (authMode === 'register') { await fbAuth.createUserWithEmailAndPassword(finalEmail, pass); showToast('✅ नवीन खाते तयार झाले!'); }
+      else { await fbAuth.signInWithEmailAndPassword(finalEmail, pass); showToast('✅ लॉगिन यशस्वी!'); }
       closeModal('cloudAuthModal');
     } catch (err) {
-      if (err.code === 'auth/email-already-in-use') {
-        alert('हा Gmail आयडी किंवा मोबाईल नंबर आधीच रजिस्टर आहे. कृपया "लॉगिन (Login)" निवडा.');
-      } else if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
-        alert('Gmail/मोबाईल किंवा पासवर्ड चुकीचा आहे. पासवर्ड विसरला असल्यास खालील "पासवर्ड विसरलात?" वर टॅप करा.');
-      } else {
-        alert('त्रुटी: ' + err.message);
-      }
+      alert(err.code === 'auth/email-already-in-use' ? 'हा आयडी आधीच रजिस्टर आहे.' : ('त्रुटी: ' + err.message));
     }
   }
-
-  let unsubProfile = null;
-  let unsubReceipts = null;
-  let unsubFeeds = null;
-  let unsubUchals = null;
+  let unsubProfile = null, unsubReceipts = null, unsubFeeds = null, unsubUchals = null;
+  let unsubRatibCust = null, unsubRatibLogs = null, unsubRatibPays = null, unsubVetExp = null;
 
   function stopRealtimeCloudSync() {
-    if (unsubProfile) { try { unsubProfile(); } catch (e) {} unsubProfile = null; }
-    if (unsubReceipts) { try { unsubReceipts(); } catch (e) {} unsubReceipts = null; }
-    if (unsubFeeds) { try { unsubFeeds(); } catch (e) {} unsubFeeds = null; }
-    if (unsubUchals) { try { unsubUchals(); } catch (e) {} unsubUchals = null; }
+    [unsubProfile, unsubReceipts, unsubFeeds, unsubUchals, unsubRatibCust, unsubRatibLogs, unsubRatibPays, unsubVetExp].forEach(fn => { if (fn) try { fn(); } catch(e){} });
+    unsubProfile = unsubReceipts = unsubFeeds = unsubUchals = unsubRatibCust = unsubRatibLogs = unsubRatibPays = unsubVetExp = null;
   }
 
   async function logoutCloudUser() {
-    if (!fbAuth) return;
-    if (!confirm('तुम्हाला क्लाउड खात्यातून लॉगआउट करायचे का? (तुमचा डेटा क्लाउडवर सुरक्षित राहील)')) return;
+    if (!fbAuth || !confirm('तुम्हाला क्लाउड खात्यातून लॉगआउट करायचे का? (तुमचा डेटा क्लाउडवर सुरक्षित राहील)')) return;
     stopRealtimeCloudSync();
     try { localStorage.removeItem('dudh_logged_in_uid'); } catch (e) {}
-      localStorage.removeItem('dudh_profile_v2');
-  localStorage.removeItem('dudh_receipts_v2');
-  localStorage.removeItem('dudh_feeds_v1');
-  localStorage.removeItem('dudh_uchals_v1');
-  receipts = [];
-  feeds = [];
-  uchals = [];
-  profile = { name: '', accNo: '-', dairy: 'दूध संकलन केंद्र', photo: '' };
-  updateHeader();
-  renderAll();
-    
+    ['dudh_profile_v2','dudh_receipts_v2','dudh_feeds_v1','dudh_uchals_v1','dudh_ratib_customers_v1','dudh_ratib_logs_v1','dudh_ratib_payments_v1','dudh_vet_expenses_v1'].forEach(k => localStorage.removeItem(k));
+    receipts = []; feeds = []; uchals = []; ratibCustomers = []; ratibLogs = []; ratibPayments = []; vetExpenses = [];
+    profile = { name: '', accNo: '-', dairy: 'दूध संकलन केंद्र', photo: '' };
+    updateHeader(); renderAll();
     await fbAuth.signOut();
     showToast('लॉगआउट केले गेले');
   }
 
-  function getUserDocRef() {
-    if (!fbDb || !currentCloudUser) return null;
-    return fbDb.collection('users').doc(currentCloudUser.uid);
-  }
-
-  async function syncProfileToCloud() {
-    const uRef = getUserDocRef();
-    if (!uRef) return;
-    try {
-      await uRef.set({ profile, updatedAt: Date.now() }, { merge: true });
-    } catch (e) {}
-  }
-
-  async function syncReceiptToCloud(item) {
-    const uRef = getUserDocRef();
-    if (!uRef || !item) return;
-    try {
-      await uRef.collection('receipts').doc(String(item.id)).set(item);
-      document.getElementById('lastSyncInfo').innerText = 'शेवटचे सिंक: आत्ताच (सर्व पावत्या सुरक्षित)';
-    } catch (e) {
-      console.warn('Cloud receipt sync error:', e);
-    }
-  }
-
-  async function deleteReceiptFromCloud(id) {
-    const uRef = getUserDocRef();
-    if (!uRef) return;
-    try {
-      await uRef.collection('receipts').doc(String(id)).delete();
-    } catch (e) {}
-  }
-
-  async function syncFeedToCloud(item) {
-    const uRef = getUserDocRef();
-    if (!uRef || !item) return;
-    try {
-      await uRef.collection('feeds').doc(String(item.id)).set(item);
-    } catch (e) {}
-  }
-
-  async function deleteFeedFromCloud(id) {
-    const uRef = getUserDocRef();
-    if (!uRef) return;
-    try {
-      await uRef.collection('feeds').doc(String(id)).delete();
-    } catch (e) {}
-  }
-
-  async function syncUchalToCloud(item) {
-    const uRef = getUserDocRef();
-    if (!uRef || !item) return;
-    try {
-      await uRef.collection('uchals').doc(String(item.id)).set(item);
-    } catch (e) {}
-  }
-
-  async function deleteUchalFromCloud(id) {
-    const uRef = getUserDocRef();
-    if (!uRef) return;
-    try {
-      await uRef.collection('uchals').doc(String(id)).delete();
-    } catch (e) {}
-  }
+  function getUserDocRef() { return (!fbDb || !currentCloudUser) ? null : fbDb.collection('users').doc(currentCloudUser.uid); }
+  async function syncProfileToCloud() { const u = getUserDocRef(); if (u) try { await u.set({ profile, updatedAt: Date.now() }, { merge: true }); } catch (e) {} }
+  async function syncReceiptToCloud(item) { const u = getUserDocRef(); if (u && item) try { await u.collection('receipts').doc(String(item.id)).set(item); document.getElementById('lastSyncInfo').innerText = 'शेवटचे सिंक: आत्ताच'; } catch (e) {} }
+  async function deleteReceiptFromCloud(id) { const u = getUserDocRef(); if (u) try { await u.collection('receipts').doc(String(id)).delete(); } catch (e) {} }
+  async function syncFeedToCloud(item) { const u = getUserDocRef(); if (u && item) try { await u.collection('feeds').doc(String(item.id)).set(item); } catch (e) {} }
+  async function deleteFeedFromCloud(id) { const u = getUserDocRef(); if (u) try { await u.collection('feeds').doc(String(id)).delete(); } catch (e) {} }
+  async function syncUchalToCloud(item) { const u = getUserDocRef(); if (u && item) try { await u.collection('uchals').doc(String(item.id)).set(item); } catch (e) {} }
+  async function deleteUchalFromCloud(id) { const u = getUserDocRef(); if (u) try { await u.collection('uchals').doc(String(id)).delete(); } catch (e) {} }
 
   async function syncAllToCloud(manual = false) {
-    const uRef = getUserDocRef();
-    if (!uRef) return;
+    const uRef = getUserDocRef(); if (!uRef) return;
     try {
       await uRef.set({ profile, updatedAt: Date.now() }, { merge: true });
-      for (const r of receipts) {
-        await uRef.collection('receipts').doc(String(r.id)).set(r);
-      }
-      for (const f of feeds) {
-        await uRef.collection('feeds').doc(String(f.id)).set(f);
-      }
-      for (const u of uchals) {
-        await uRef.collection('uchals').doc(String(u.id)).set(u);
-      }
-      if (manual) showToast(`✅ सर्व ${toMarathiDigits(receipts.length)} पावत्या क्लाउडवर अपलोड झाल्या!`);
-    } catch (e) {
-      if (manual) alert('क्लाउड सिंक करताना त्रुटी: ' + e.message);
-    }
+      for (const r of receipts) await uRef.collection('receipts').doc(String(r.id)).set(r);
+      for (const f of feeds) await uRef.collection('feeds').doc(String(f.id)).set(f);
+      for (const u of uchals) await uRef.collection('uchals').doc(String(u.id)).set(u);
+      for (const rc of ratibCustomers) await uRef.collection('ratib_customers').doc(String(rc.id)).set(rc);
+      for (const rl of ratibLogs) await uRef.collection('ratib_logs').doc(String(rl.id)).set(rl);
+      for (const rp of ratibPayments) await uRef.collection('ratib_payments').doc(String(rp.id)).set(rp);
+      for (const ve of vetExpenses) await uRef.collection('vet_expenses').doc(String(ve.id)).set(ve);
+      if (manual) showToast(`✅ सर्व ${toMarathiDigits(receipts.length)} पावत्या व हिशोब क्लाउडवर अपलोड झाले!`);
+    } catch (e) { if (manual) alert('क्लाउड सिंक करताना त्रुटी: ' + e.message); }
   }
 
   async function migrateLocalDataOnce(uRef, uid) {
     const migKey = 'dudh_cloud_migrated_' + uid;
     if (localStorage.getItem(migKey) === '1') return;
     try {
-      const recSnap = await uRef.collection('receipts').get();
-      const cloudRecIds = new Set(recSnap.docs.map(d => d.id));
-      for (const r of receipts) {
-        if (!cloudRecIds.has(String(r.id))) {
-          await uRef.collection('receipts').doc(String(r.id)).set(r);
-        }
-      }
-      const feedSnap = await uRef.collection('feeds').get();
-      const cloudFeedIds = new Set(feedSnap.docs.map(d => d.id));
-      for (const f of feeds) {
-        if (!cloudFeedIds.has(String(f.id))) {
-          await uRef.collection('feeds').doc(String(f.id)).set(f);
-        }
-      }
-      const uchalSnap = await uRef.collection('uchals').get();
-      const cloudUchalIds = new Set(uchalSnap.docs.map(d => d.id));
-      for (const u of uchals) {
-        if (!cloudUchalIds.has(String(u.id))) {
-          await uRef.collection('uchals').doc(String(u.id)).set(u);
-        }
-      }
+      const recSnap = await uRef.collection('receipts').get(), cloudRecIds = new Set(recSnap.docs.map(d => d.id));
+      for (const r of receipts) if (!cloudRecIds.has(String(r.id))) await uRef.collection('receipts').doc(String(r.id)).set(r);
+      const feedSnap = await uRef.collection('feeds').get(), cloudFeedIds = new Set(feedSnap.docs.map(d => d.id));
+      for (const f of feeds) if (!cloudFeedIds.has(String(f.id))) await uRef.collection('feeds').doc(String(f.id)).set(f);
+      const uchalSnap = await uRef.collection('uchals').get(), cloudUchalIds = new Set(uchalSnap.docs.map(d => d.id));
+      for (const u of uchals) if (!cloudUchalIds.has(String(u.id))) await uRef.collection('uchals').doc(String(u.id)).set(u);
       const docSnap = await uRef.get();
-      if (!docSnap.exists || !docSnap.data().profile) {
-        await uRef.set({ profile, updatedAt: Date.now() }, { merge: true });
-      }
+      if (!docSnap.exists || !docSnap.data().profile) await uRef.set({ profile, updatedAt: Date.now() }, { merge: true });
       localStorage.setItem(migKey, '1');
-    } catch (e) {
-      console.warn('Initial migration note:', e);
-    }
+    } catch (e) {}
   }
 
   function startRealtimeCloudSync() {
     stopRealtimeCloudSync();
-    const uRef = getUserDocRef();
-    if (!uRef) return;
+    const uRef = getUserDocRef(); if (!uRef) return;
 
-    // 1. Real-time Profile Listener
-    unsubProfile = uRef.onSnapshot((docSnap) => {
+    unsubProfile = uRef.onSnapshot(docSnap => {
       if (docSnap.exists && docSnap.data().profile) {
         profile = { ...profile, ...docSnap.data().profile };
         localStorage.setItem('dudh_profile_v2', JSON.stringify(profile));
@@ -2568,23 +2459,15 @@ if (prevUid) {
         document.getElementById('pAccNo').value = profile.accNo || '';
         document.getElementById('pDairy').value = profile.dairy || '';
       }
-    }, (err) => console.warn('Profile listener error:', err));
+    });
 
-    // 2. Real-time Receipts Listener (Instant Add / Edit / Delete across all phones!)
-    unsubReceipts = uRef.collection('receipts').onSnapshot((recSnap) => {
+    unsubReceipts = uRef.collection('receipts').onSnapshot(recSnap => {
       const liveReceipts = [];
       recSnap.forEach(doc => {
         const rawData = doc.data();
         if (isFeedObject(rawData)) {
-          const migratedFeed = {
-            id: String(rawData.id || doc.id),
-            type: rawData.type || 'गोळी पेंड',
-            date: rawData.date || new Date().toISOString().slice(0, 10),
-            kg: parseFloat(rawData.kg) || 0,
-            amount: parseFloat(rawData.amount) || 0,
-            note: rawData.note || ''
-          };
-          uRef.collection('feeds').doc(migratedFeed.id).set(migratedFeed).catch(() => {});
+          const mf = { id: String(rawData.id || doc.id), type: rawData.type || 'गोळी पेंड', date: rawData.date || new Date().toISOString().slice(0, 10), kg: parseFloat(rawData.kg) || 0, amount: parseFloat(rawData.amount) || 0, note: rawData.note || '' };
+          uRef.collection('feeds').doc(mf.id).set(mf).catch(() => {});
           uRef.collection('receipts').doc(doc.id).delete().catch(() => {});
           return;
         }
@@ -2593,84 +2476,334 @@ if (prevUid) {
       });
       receipts = liveReceipts;
       localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
-      populateMonths();
-      renderAll();
+      populateMonths(); renderAll();
       const syncInfo = document.getElementById('lastSyncInfo');
-      if (syncInfo) syncInfo.innerText = 'लाइव्ह सिंक चालू आहे (सर्व मोबाईलवर त्वरित अपडेट)';
-    }, (err) => console.warn('Receipts listener error:', err));
+      if (syncInfo) syncInfo.innerText = 'लाइव्ह सिंक चालू आहे';
+    });
 
-    // 3. Real-time Feeds Listener (Instant Add / Edit / Delete across all phones!)
-    unsubFeeds = uRef.collection('feeds').onSnapshot((feedSnap) => {
-      const liveFeeds = [];
-      feedSnap.forEach(doc => {
-        const cf = doc.data();
-        if (cf && cf.id) liveFeeds.push(cf);
-      });
-      feeds = liveFeeds;
-      localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds));
-      populateMonths();
-      renderAll();
-    }, (err) => console.warn('Feeds listener error:', err));
+    unsubFeeds = uRef.collection('feeds').onSnapshot(s => { const a = []; s.forEach(d => { if (d.data() && d.data().id) a.push(d.data()); }); feeds = a; localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds)); populateMonths(); renderAll(); });
+    unsubUchals = uRef.collection('uchals').onSnapshot(s => { const a = []; s.forEach(d => { if (d.data() && d.data().id) a.push(d.data()); }); uchals = a; localStorage.setItem('dudh_uchals_v1', JSON.stringify(uchals)); populateMonths(); renderAll(); });
+    unsubRatibCust = uRef.collection('ratib_customers').onSnapshot(s => { const a = []; s.forEach(d => { if (d.data() && d.data().id) a.push(d.data()); }); ratibCustomers = a; saveRatibLocal(); if (document.getElementById('ratibModal').classList.contains('active')) renderRatibDashboard(); });
+    unsubRatibLogs = uRef.collection('ratib_logs').onSnapshot(s => { const a = []; s.forEach(d => { if (d.data() && d.data().id) a.push(d.data()); }); ratibLogs = a; saveRatibLocal(); if (document.getElementById('ratibModal').classList.contains('active')) renderRatibDashboard(); });
+    unsubRatibPays = uRef.collection('ratib_payments').onSnapshot(s => { const a = []; s.forEach(d => { if (d.data() && d.data().id) a.push(d.data()); }); ratibPayments = a; saveRatibLocal(); if (document.getElementById('ratibModal').classList.contains('active')) renderRatibDashboard(); });
+    unsubVetExp = uRef.collection('vet_expenses').onSnapshot(s => { const a = []; s.forEach(d => { if (d.data() && d.data().id) a.push(d.data()); }); vetExpenses = a; saveVetLocal(); if (document.getElementById('vetModal').classList.contains('active')) { populateVetMonths(); renderVetList(); } });
+  }
 
-    // 4. Real-time Dudh Uchal Listener (Instant Add / Edit / Delete across all phones!)
-    unsubUchals = uRef.collection('uchals').onSnapshot((uchalSnap) => {
-      const liveUchals = [];
-      uchalSnap.forEach(doc => {
-        const cu = doc.data();
-        if (cu && cu.id) liveUchals.push(cu);
-      });
-      uchals = liveUchals;
-      localStorage.setItem('dudh_uchals_v1', JSON.stringify(uchals));
-      populateMonths();
-      renderAll();
-    }, (err) => console.warn('Uchals listener error:', err));
+  /* =========================================================
+     RATIB (DAILY MILK CUSTOMERS) MODULE + CLOUD SYNC
+     ========================================================= */
+  let ratibCustomers = [], ratibLogs = [], ratibPayments = [], activeRatibCustomerId = null;
+  try {
+    ratibCustomers = JSON.parse(localStorage.getItem('dudh_ratib_customers_v1') || '[]');
+    ratibLogs = JSON.parse(localStorage.getItem('dudh_ratib_logs_v1') || '[]');
+    ratibPayments = JSON.parse(localStorage.getItem('dudh_ratib_payments_v1') || '[]');
+  } catch (e) {}
+
+  function saveRatibLocal() {
+    localStorage.setItem('dudh_ratib_customers_v1', JSON.stringify(ratibCustomers));
+    localStorage.setItem('dudh_ratib_logs_v1', JSON.stringify(ratibLogs));
+    localStorage.setItem('dudh_ratib_payments_v1', JSON.stringify(ratibPayments));
+  }
+  async function syncRatibDoc(colName, item) { const u = getUserDocRef(); if (u && item) try { await u.collection(colName).doc(String(item.id)).set(item); } catch (e) {} }
+  async function deleteRatibDoc(colName, id) { const u = getUserDocRef(); if (u) try { await u.collection(colName).doc(String(id)).delete(); } catch (e) {} }
+
+  function populateRatibMonths() {
+    const sel = document.getElementById('ratibMonthFilter'); if (!sel) return;
+    const now = new Date(), currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthsSet = new Set([currentYM]);
+    ratibLogs.forEach(l => { if (l.date) monthsSet.add(l.date.slice(0, 7)); });
+    const sorted = Array.from(monthsSet).sort().reverse(), prev = sel.value;
+    
+    sel.innerHTML = sorted.map(ym => { const [y, m] = ym.split('-'); return `<option value="${ym}">${marathiMonths[parseInt(m) - 1]} ${toMarathiDigits(y)}</option>`; }).join('');
+    if (prev && sorted.includes(prev)) sel.value = prev;
+  }
+
+  function openRatibModal() {
+    populateRatibMonths();
+    const dateInput = document.getElementById('ratibEntryDate');
+    if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+    renderRatibDashboard(); openModal('ratibModal');
+  }
+
+  function openAddRatibCustomerModal(editId = null) {
+    if (editId) {
+      const c = ratibCustomers.find(x => x.id === editId); if (!c) return;
+      document.getElementById('editRatibCustId').value = c.id;
+      document.getElementById('ratibCustFormTitle').innerText = '✎ रतीब ग्राहक माहिती बदला';
+      document.getElementById('rcName').value = c.name; document.getElementById('rcPhone').value = c.phone || '';
+      document.getElementById('rcDefaultLiters').value = c.defaultLiters; document.getElementById('rcRate').value = c.rate;
+    } else {
+      document.getElementById('editRatibCustId').value = '';
+      document.getElementById('ratibCustFormTitle').innerText = '👤 नवीन रतीब ग्राहक';
+      document.getElementById('rcName').value = ''; document.getElementById('rcPhone').value = '';
+      document.getElementById('rcDefaultLiters').value = '1'; document.getElementById('rcRate').value = '60';
+    }
+    openModal('ratibCustomerFormModal');
+  }
+
+  function saveRatibCustomer() {
+    const id = document.getElementById('editRatibCustId').value || ('rc_' + Date.now());
+    const name = document.getElementById('rcName').value.trim(), phone = document.getElementById('rcPhone').value.trim();
+    const defaultLiters = parseFloat(document.getElementById('rcDefaultLiters').value) || 0, rate = parseFloat(document.getElementById('rcRate').value) || 0;
+    if (!name || defaultLiters <= 0 || rate <= 0) { alert('कृपया ग्राहकाचे नाव, रोजचे लिटर आणि दर अचूक भरा.'); return; }
+    const cust = { id, name, phone, defaultLiters, rate };
+    const idx = ratibCustomers.findIndex(c => c.id === id);
+    if (idx > -1) ratibCustomers[idx] = cust; else ratibCustomers.push(cust);
+    saveRatibLocal(); syncRatibDoc('ratib_customers', cust);
+    closeModal('ratibCustomerFormModal'); renderRatibDashboard();
+    showToast('✅ रतीब ग्राहक सेव्ह झाला!');
+  }
+
+  function deleteRatibCustomer(id) {
+    if (!confirm('हा रतीब ग्राहक काढून टाकायचा का?')) return;
+    ratibCustomers = ratibCustomers.filter(c => c.id !== id);
+    saveRatibLocal(); deleteRatibDoc('ratib_customers', id); renderRatibDashboard();
+    showToast('ग्राहक काढून टाकला');
+  }
+  function quickMarkRatib(customerId, litersVal) {
+    const cust = ratibCustomers.find(c => c.id === customerId); if (!cust) return;
+    const entryDate = document.getElementById('ratibEntryDate').value || new Date().toISOString().slice(0, 10);
+    const logId = `${customerId}_${entryDate}`, liters = parseFloat(litersVal) || 0, amount = +(liters * cust.rate).toFixed(2);
+    const logItem = { id: logId, customerId, date: entryDate, liters, rate: cust.rate, amount };
+    const idx = ratibLogs.findIndex(l => l.id === logId);
+    if (idx > -1) ratibLogs[idx] = logItem; else ratibLogs.unshift(logItem);
+    saveRatibLocal(); syncRatibDoc('ratib_logs', logItem); populateRatibMonths(); renderRatibDashboard();
+    showToast(liters > 0 ? `✅ ${cust.name}: ${toMarathiDigits(liters)} लि. नोंद झाले!` : `❌ ${cust.name}: खाडा (० लि.) नोंद झाले`);
+  }
+
+  function renderRatibDashboard() {
+    const ym = document.getElementById('ratibMonthFilter').value || new Date().toISOString().slice(0, 7);
+    const entryDate = document.getElementById('ratibEntryDate').value || new Date().toISOString().slice(0, 10);
+    const monthLogs = ratibLogs.filter(l => l.date && l.date.startsWith(ym));
+    let totL = 0, totAmt = 0; monthLogs.forEach(l => { totL += l.liters; totAmt += l.amount; });
+    document.getElementById('ratibTotalLiters').innerText = `${toMarathiDigits(totL.toFixed(2))} लि.`;
+    document.getElementById('ratibTotalAmount').innerText = `₹${toMarathiDigits(totAmt.toFixed(0))}`;
+
+    const listEl = document.getElementById('ratibCustomerList');
+    if (ratibCustomers.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px; background:#ffffff; border-radius:10px; border:1px solid #e2e8f0;">अजून एकही रतीब ग्राहक जोडलेला नाही. वरच्या बटनावर दाबून ग्राहक जोडा.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = ratibCustomers.map(c => {
+      const cLogs = monthLogs.filter(l => l.customerId === c.id);
+      const cLiters = cLogs.reduce((s, x) => s + x.liters, 0), cBill = cLogs.reduce((s, x) => s + x.amount, 0);
+      const cPaid = ratibPayments.filter(p => p.customerId === c.id && p.date && p.date.startsWith(ym)).reduce((s, x) => s + x.amount, 0);
+      const balance = cBill - cPaid, todayLog = ratibLogs.find(l => l.id === `${c.id}_${entryDate}`);
+      return `
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <div style="font-size:15px; font-weight:800; color:#0f172a;">${c.name}</div>
+              <div style="font-size:11.5px; color:#64748b;">रतीब: ${toMarathiDigits(c.defaultLiters)} लि. | दर: ₹${toMarathiDigits(c.rate)}/लि.</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:14.5px; font-weight:800; color:#15803d;">बाकी: ₹${toMarathiDigits(balance.toFixed(0))}</div>
+              <div style="font-size:11px; color:#475569;">महिना: ${toMarathiDigits(cLiters.toFixed(1))} लि. (₹${toMarathiDigits(cBill.toFixed(0))})</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:9px;">
+            <button type="button" style="padding:8px; border-radius:8px; border:none; font-weight:700; font-size:12.5px; cursor:pointer; background:${todayLog && todayLog.liters > 0 ? '#15803d' : '#e2e8f0'}; color:${todayLog && todayLog.liters > 0 ? '#fff' : '#1e293b'};" onclick="quickMarkRatib('${c.id}', ${c.defaultLiters})">
+              ${todayLog && todayLog.liters > 0 ? `✅ जमा (${toMarathiDigits(todayLog.liters)} लि.)` : `➕ ${toMarathiDigits(c.defaultLiters)} लि. जमा करा`}
+            </button>
+            <button type="button" style="padding:8px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700; font-size:12.5px; cursor:pointer; background:${todayLog && todayLog.liters === 0 ? '#dc2626' : '#f8fafc'}; color:${todayLog && todayLog.liters === 0 ? '#fff' : '#475569'};" onclick="quickMarkRatib('${c.id}', 0)">
+              ${todayLog && todayLog.liters === 0 ? '❌ खाडा नोंदला' : 'खाडा (० लि.)'}
+            </button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px solid #f1f5f9;">
+            <button type="button" class="r-btn" style="color:#be185d;" onclick="openRatibCustomerBill('${c.id}')">🧾 पूर्ण बिल / जमा / WhatsApp</button>
+            <div>
+              <button type="button" class="r-btn" onclick="openAddRatibCustomerModal('${c.id}')">✎</button>
+              <button type="button" class="r-btn del" onclick="deleteRatibCustomer('${c.id}')">🗑️</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function openRatibCustomerBill(customerId) {
+    activeRatibCustomerId = customerId;
+    const cust = ratibCustomers.find(c => c.id === customerId); if (!cust) return;
+    const ym = document.getElementById('ratibMonthFilter').value || new Date().toISOString().slice(0, 7);
+    const [y, m] = ym.split('-'), monthName = `${marathiMonths[parseInt(m) - 1]} ${toMarathiDigits(y)}`;
+    document.getElementById('ratibBillTitle').innerText = `🧾 ${cust.name} (${monthName})`;
+    document.getElementById('rcCustomDate').value = document.getElementById('ratibEntryDate').value || new Date().toISOString().slice(0, 10);
+    document.getElementById('rcCustomLiters').value = cust.defaultLiters;
+    document.getElementById('rcPayDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('rcPayAmount').value = '';
+
+    const cLogs = ratibLogs.filter(l => l.customerId === customerId && l.date && l.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+    const cPays = ratibPayments.filter(p => p.customerId === customerId && p.date && p.date.startsWith(ym));
+    const totLiters = cLogs.reduce((s, x) => s + x.liters, 0), totBill = cLogs.reduce((s, x) => s + x.amount, 0), totPaid = cPays.reduce((s, x) => s + x.amount, 0), balance = totBill - totPaid;
+
+    document.getElementById('ratibBillSummaryCard').innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>ठरलेला दर:</span><strong>₹${toMarathiDigits(cust.rate)} / लिटर</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>एकूण रतीब दूध:</span><strong>${toMarathiDigits(totLiters.toFixed(2))} लिटर</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>एकूण महिन्याचे बिल:</span><strong>₹${toMarathiDigits(totBill.toFixed(2))}</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#1d4ed8;"><span>जमा झालेली रक्कम:</span><strong>- ₹${toMarathiDigits(totPaid.toFixed(2))}</strong></div>
+      <div style="display:flex; justify-content:space-between; padding-top:6px; border-top:1px solid #cbd5e1; font-size:15.5px; color:#15803d;"><span>निव्वळ बाकी रक्कम:</span><strong>₹${toMarathiDigits(balance.toFixed(2))}</strong></div>
+    `;
+    document.getElementById('ratibBillDailyList').innerHTML = cLogs.length === 0 ? `<div style="color:#64748b; font-size:12.5px; text-align:center; padding:10px;">या महिन्यात अजून नोंदी नाहीत.</div>` : cLogs.map(l => `
+      <div style="display:flex; justify-content:space-between; padding:6px 8px; border-bottom:1px solid #e2e8f0; font-size:12.5px;">
+        <span>${formatMarathiDate(l.date)}</span>
+        <span>${l.liters === 0 ? '<strong style="color:#dc2626;">खाडा (० लि.)</strong>' : `<strong>${toMarathiDigits(l.liters)} लि.</strong> (₹${toMarathiDigits(l.amount.toFixed(0))})`}</span>
+      </div>`).join('');
+    openModal('ratibBillModal');
+  }
+
+  function saveCustomRatibLog() {
+    if (!activeRatibCustomerId) return;
+    const cust = ratibCustomers.find(c => c.id === activeRatibCustomerId);
+    const dt = document.getElementById('rcCustomDate').value, liters = parseFloat(document.getElementById('rcCustomLiters').value);
+    if (!dt || isNaN(liters) || liters < 0) { alert('कृपया योग्य दिनांक आणि लिटर टाका.'); return; }
+    const logId = `${cust.id}_${dt}`, logItem = { id: logId, customerId: cust.id, date: dt, liters, rate: cust.rate, amount: +(liters * cust.rate).toFixed(2) };
+    const idx = ratibLogs.findIndex(l => l.id === logId);
+    if (idx > -1) ratibLogs[idx] = logItem; else ratibLogs.unshift(logItem);
+    saveRatibLocal(); syncRatibDoc('ratib_logs', logItem); renderRatibDashboard(); openRatibCustomerBill(cust.id);
+    showToast('✅ नोंद सेव्ह झाली!');
+  }
+
+  function saveRatibPayment() {
+    if (!activeRatibCustomerId) return;
+    const dt = document.getElementById('rcPayDate').value, amt = parseFloat(document.getElementById('rcPayAmount').value) || 0;
+    if (!dt || amt <= 0) { alert('कृपया दिनांक आणि जमा रक्कम भरा.'); return; }
+    const payItem = { id: 'rp_' + Date.now(), customerId: activeRatibCustomerId, date: dt, amount: amt };
+    ratibPayments.unshift(payItem);
+    saveRatibLocal(); syncRatibDoc('ratib_payments', payItem); renderRatibDashboard(); openRatibCustomerBill(activeRatibCustomerId);
+    showToast('💰 जमा रक्कम सेव्ह झाली!');
+  }
+
+  function sendRatibBillWhatsApp() {
+    if (!activeRatibCustomerId) return;
+    const cust = ratibCustomers.find(c => c.id === activeRatibCustomerId);
+    const ym = document.getElementById('ratibMonthFilter').value || new Date().toISOString().slice(0, 7);
+    const [y, m] = ym.split('-'), monthName = `${marathiMonths[parseInt(m) - 1]} ${toMarathiDigits(y)}`;
+    const cLogs = ratibLogs.filter(l => l.customerId === cust.id && l.date && l.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+    const cPays = ratibPayments.filter(p => p.customerId === cust.id && p.date && p.date.startsWith(ym));
+    const totLiters = cLogs.reduce((s, x) => s + x.liters, 0), totBill = cLogs.reduce((s, x) => s + x.amount, 0), totPaid = cPays.reduce((s, x) => s + x.amount, 0), balance = totBill - totPaid;
+    let lines = cLogs.map(l => l.liters === 0 ? `• ${formatMarathiDate(l.date)}: खाडा (० लि.)` : `• ${formatMarathiDate(l.date)}: ${toMarathiDigits(l.liters)} लि. = ₹${toMarathiDigits(l.amount.toFixed(0))}`).join('\n');
+    const msg = `🥛 *दूध रतीब बिल - ${monthName}*\nग्राहक: *${cust.name}*\nदर: ₹${toMarathiDigits(cust.rate)}/लिटर\n\n${lines}\n\n📊 एकूण दूध: *${toMarathiDigits(totLiters.toFixed(2))} लिटर*\n💰 एकूण बिल: *₹${toMarathiDigits(totBill.toFixed(2))}*\n✅ जमा रक्कम: ₹${toMarathiDigits(totPaid.toFixed(2))}\n👉 *निव्वळ बाकी: ₹${toMarathiDigits(balance.toFixed(2))}*\n\n- ${profile.name || 'दूध उत्पादक शेतकरी'}`;
+    const cleanPhone = (cust.phone || '').replace(/\D/g, ''), waPhone = cleanPhone.length === 10 ? ('91' + cleanPhone) : cleanPhone;
+    window.open(waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  /* =========================================================
+     COW HOSPITAL & MEDICINE EXPENSE MODULE + CLOUD SYNC
+     ========================================================= */
+  let vetExpenses = [];
+  try { vetExpenses = JSON.parse(localStorage.getItem('dudh_vet_expenses_v1') || '[]'); } catch (e) {}
+
+  function saveVetLocal() { localStorage.setItem('dudh_vet_expenses_v1', JSON.stringify(vetExpenses)); }
+  async function syncVetToCloud(item) { const u = getUserDocRef(); if (u && item) try { await u.collection('vet_expenses').doc(String(item.id)).set(item); } catch (e) {} }
+  async function deleteVetFromCloud(id) { const u = getUserDocRef(); if (u) try { await u.collection('vet_expenses').doc(String(id)).delete(); } catch (e) {} }
+
+  function populateVetMonths() {
+    const sel = document.getElementById('vetMonthFilter'); if (!sel) return;
+    const now = new Date(), currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthsSet = new Set([currentYM]);
+    vetExpenses.forEach(v => { if (v.date) monthsSet.add(v.date.slice(0, 7)); });
+    const sorted = Array.from(monthsSet).sort().reverse(), prev = sel.value;
+    sel.innerHTML = sorted.map(ym => { const [y, m] = ym.split('-'); return `<option value="${ym}">${marathiMonths[parseInt(m) - 1]} ${toMarathiDigits(y)}</option>`; }).join('');
+    if (prev && sorted.includes(prev)) sel.value = prev;
+  }
+
+  function selectVetType(btn, typeName) {
+    document.querySelectorAll('#vetTypeGrid .feed-type-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected'); document.getElementById('vType').value = typeName;
+  }
+
+  function resetVetForm() {
+    document.getElementById('editVetId').value = '';
+    document.getElementById('vetFormTitle').innerText = '➕ नवीन खर्च नोंदवा';
+    document.getElementById('vDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('vAmount').value = ''; document.getElementById('vNote').value = '';
+    document.getElementById('vType').value = 'औषधांचा खर्च';
+    const btns = document.querySelectorAll('#vetTypeGrid .feed-type-btn');
+    btns.forEach(b => b.classList.remove('selected')); if (btns[0]) btns[0].classList.add('selected');
+  }
+
+  function openVetModal() { populateVetMonths(); resetVetForm(); renderVetList(); openModal('vetModal'); }
+
+  function saveVetExpense() {
+    const id = document.getElementById('editVetId').value || ('vet_' + Date.now());
+    const item = { id, type: document.getElementById('vType').value || 'औषधांचा खर्च', date: document.getElementById('vDate').value, amount: parseFloat(document.getElementById('vAmount').value) || 0, note: document.getElementById('vNote').value.trim() };
+    if (!item.date || item.amount <= 0) { alert('कृपया दिनांक आणि खर्चाची रक्कम (₹) अचूक भरा.'); return; }
+    const idx = vetExpenses.findIndex(v => v.id === id);
+    if (idx > -1) vetExpenses[idx] = item; else vetExpenses.unshift(item);
+    saveVetLocal(); syncVetToCloud(item); populateVetMonths(); resetVetForm(); renderVetList();
+    showToast('✅ दवाखाना / औषध खर्च सेव्ह झाला!');
+  }
+
+  function editVetExpense(id) {
+    const v = vetExpenses.find(x => x.id === id); if (!v) return;
+    document.getElementById('editVetId').value = v.id;
+    document.getElementById('vetFormTitle').innerText = '✎ खर्च नोंद बदला';
+    document.getElementById('vDate').value = v.date; document.getElementById('vAmount').value = v.amount;
+    document.getElementById('vNote').value = v.note || ''; document.getElementById('vType').value = v.type || 'औषधांचा खर्च';
+    document.querySelectorAll('#vetTypeGrid .feed-type-btn').forEach(b => b.classList.toggle('selected', b.innerText.includes(v.type || 'औषधांचा खर्च')));
+    document.getElementById('vetModal').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteVetExpense(id) {
+    if (!confirm('ही खर्च नोंद कायमची काढून टाकायची का?')) return;
+    vetExpenses = vetExpenses.filter(v => v.id !== id);
+    saveVetLocal(); deleteVetFromCloud(id); renderVetList();
+    showToast('खर्च नोंद काढून टाकली');
+  }
+
+  function renderVetList() {
+    const ym = document.getElementById('vetMonthFilter').value || new Date().toISOString().slice(0, 7);
+    const filtered = vetExpenses.filter(v => v.date && v.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+    let medAmt = 0, docAmt = 0;
+    filtered.forEach(x => { const a = parseFloat(x.amount) || 0; if ((x.type || '').includes('डॉक्टर')) docAmt += a; else medAmt += a; });
+    document.getElementById('vetMedTotal').innerText = `₹${toMarathiDigits(medAmt.toFixed(0))}`;
+    document.getElementById('vetDocTotal').innerText = `₹${toMarathiDigits(docAmt.toFixed(0))}`;
+    document.getElementById('vetTotalCount').innerText = `${toMarathiDigits(filtered.length)} नोंदी`;
+    document.getElementById('vetTotalAmount').innerText = `₹${toMarathiDigits((medAmt + docAmt).toFixed(0))}`;
+
+    const listEl = document.getElementById('vetExpenseList');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:22px;">या महिन्यात औषधांचा किंवा डॉक्टरची फी खर्च नोंदवलेला नाही.</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(v => {
+      const isDoc = (v.type || '').includes('डॉक्टर');
+      return `<div class="receipt-item">
+        <div class="receipt-thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px;background:${isDoc ? '#eff6ff' : '#f0fdf4'};border-color:${isDoc ? '#bfdbfe' : '#bbf7d0'};">${isDoc ? '🩺' : '💊'}</div>
+        <div class="receipt-info">
+          <div class="r-top">
+            <div><span class="r-date">${v.type}</span><div style="font-size:12px; color:#64748b; margin-top:2px;">${formatMarathiDate(v.date)} ${v.note ? '| ' + v.note : ''}</div></div>
+            <div><div class="r-amt" style="color:${isDoc ? '#1d4ed8' : '#15803d'};">₹${toMarathiDigits(v.amount.toFixed(2))}</div></div>
+          </div>
+          <div class="r-actions">
+            <button type="button" class="r-btn" onclick="editVetExpense('${v.id}')">✎ बदला</button>
+            <button type="button" class="r-btn del" onclick="deleteVetExpense('${v.id}')">🗑️ काढा</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
   }
 
   async function pullFromCloud(manual = false) {
-    const uRef = getUserDocRef();
-    if (!uRef) return;
+    const uRef = getUserDocRef(); if (!uRef) return;
     try {
       const docSnap = await uRef.get();
-      if (docSnap.exists && docSnap.data().profile) {
-        profile = { ...profile, ...docSnap.data().profile };
-        localStorage.setItem('dudh_profile_v2', JSON.stringify(profile));
-        updateHeader();
-      }
-      const recSnap = await uRef.collection('receipts').get();
-      const liveReceipts = [];
-      recSnap.forEach(doc => {
-        const cloudR = normalizeReceipt(doc.data(), 0);
-        if (cloudR) liveReceipts.push(cloudR);
-      });
-      receipts = liveReceipts;
-      localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
-
-      const feedSnap = await uRef.collection('feeds').get();
-      const liveFeeds = [];
-      feedSnap.forEach(doc => {
-        const cf = doc.data();
-        if (cf && cf.id) liveFeeds.push(cf);
-      });
-      feeds = liveFeeds;
-      localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds));
-
-      populateMonths();
-      renderAll();
-      if (manual) {
-        showToast(`✅ क्लाउडवरून एकूण ${toMarathiDigits(receipts.length)} पावत्या लोड झाल्या!`);
-      }
-    } catch (e) {
-      console.warn('Cloud pull error:', e);
-      if (manual) alert('क्लाउड डेटा आणताना अडचण आली: ' + e.message);
-    }
+      if (docSnap.exists && docSnap.data().profile) { profile = { ...profile, ...docSnap.data().profile }; localStorage.setItem('dudh_profile_v2', JSON.stringify(profile)); updateHeader(); }
+      const recSnap = await uRef.collection('receipts').get(), liveReceipts = [];
+      recSnap.forEach(doc => { const cloudR = normalizeReceipt(doc.data(), 0); if (cloudR) liveReceipts.push(cloudR); });
+      receipts = liveReceipts; localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
+      const feedSnap = await uRef.collection('feeds').get(), liveFeeds = [];
+      feedSnap.forEach(doc => { const cf = doc.data(); if (cf && cf.id) liveFeeds.push(cf); });
+      feeds = liveFeeds; localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds));
+      populateMonths(); renderAll();
+      if (manual) showToast(`✅ क्लाउडवरून एकूण ${toMarathiDigits(receipts.length)} पावत्या लोड झाल्या!`);
+    } catch (e) { if (manual) alert('क्लाउड डेटा आणताना अडचण आली: ' + e.message); }
   }
 
   setTimeout(() => {
-    const gateLoading = document.getElementById('gateLoadingState');
-    const gateForm = document.getElementById('gateAuthForm');
+    const gateLoading = document.getElementById('gateLoadingState'), gateForm = document.getElementById('gateAuthForm');
     if (gateLoading && gateLoading.style.display !== 'none' && !currentCloudUser) {
-      gateLoading.style.display = 'none';
-      if (gateForm) gateForm.style.display = 'block';
+      gateLoading.style.display = 'none'; if (gateForm) gateForm.style.display = 'block';
     }
   }, 3000);
 
@@ -2678,32 +2811,21 @@ if (prevUid) {
     fbAuth.getRedirectResult().catch(() => {});
     fbAuth.onAuthStateChanged(async (user) => {
       if (!user && localStorage.getItem('dudh_logged_in_uid')) {
-        // Keep main screen visible without flashing login gate if offline/reconnecting
-        const gateScreen = document.getElementById('authGateScreen');
-        if (gateScreen) gateScreen.style.display = 'none';
-      } else {
-        updateCloudUI(user);
-      }
+        const gateScreen = document.getElementById('authGateScreen'); if (gateScreen) gateScreen.style.display = 'none';
+      } else { updateCloudUI(user); }
       if (user) {
         const uRef = getUserDocRef();
-        if (uRef) {
-          await migrateLocalDataOnce(uRef, user.uid);
-          startRealtimeCloudSync();
-        }
-      } else {
-        stopRealtimeCloudSync();
-      }
+        if (uRef) { await migrateLocalDataOnce(uRef, user.uid); startRealtimeCloudSync(); }
+      } else { stopRealtimeCloudSync(); }
     });
   }
 
   init();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg => console.log('SW registered:', reg.scope))
-      .catch(err => console.log('SW failed:', err));
-  });
-}
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>

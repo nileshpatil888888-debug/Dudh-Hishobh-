@@ -1366,10 +1366,18 @@
     if (FEED_TYPES.some(ft => t.includes(ft))) return true;
     return false;
   }
-
+  function isRatibObject(entry) {
+    if (!entry || typeof entry !== 'object') return false;
+    if ('customerId' in entry || 'defaultLiters' in entry) return true;
+    const idStr = String(entry.id || '');
+    if (idStr.startsWith('rc_') || idStr.startsWith('rp_') || idStr.startsWith('vet_')) return true;
+    return false;
+  }
+  
   function normalizeReceipt(item, idx) {
     if (!item || typeof item !== 'object') return null;
-    if (isFeedObject(item) || isUchalObject(item)) return null;
+    if (isFeedObject(item) || isUchalObject(item) || isRatibObject(item)) return null;
+    
     const liters = parseFloat(item.liters ?? item.liter ?? item.qty ?? item.milk ?? 0) || 0;
     const amount = parseFloat(item.amount ?? item.total ?? item.amt ?? item.price ?? 0) || 0;
     if (liters <= 0 && amount <= 0) return null;
@@ -2465,6 +2473,11 @@
       const liveReceipts = [];
       recSnap.forEach(doc => {
         const rawData = doc.data();
+                if (isRatibObject(rawData)) {
+          uRef.collection('receipts').doc(doc.id).delete().catch(() => {});
+          return;
+                }
+        
         if (isFeedObject(rawData)) {
           const mf = { id: String(rawData.id || doc.id), type: rawData.type || 'गोळी पेंड', date: rawData.date || new Date().toISOString().slice(0, 10), kg: parseFloat(rawData.kg) || 0, amount: parseFloat(rawData.amount) || 0, note: rawData.note || '' };
           uRef.collection('feeds').doc(mf.id).set(mf).catch(() => {});
@@ -2560,20 +2573,66 @@
     saveRatibLocal(); deleteRatibDoc('ratib_customers', id); renderRatibDashboard();
     showToast('ग्राहक काढून टाकला');
   }
+    /* दररोजचे ठरलेले रतीब आपोआप जमा दाखवणे आणि फक्त ज्या दिवशी बदल हवा त्या दिवशी कमी-जास्त करणे */
+  function ensureAutoDailyRatib(ym, entryDate) {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (entryDate && entryDate <= todayStr) {
+      let changed = false;
+      ratibCustomers.forEach(c => {
+        const logId = `${c.id}_${entryDate}`;
+        const exists = ratibLogs.some(l => l.id === logId);
+        if (!exists) {
+          const item = {
+            id: logId,
+            customerId: c.id,
+            date: entryDate,
+            liters: c.defaultLiters,
+            rate: c.rate,
+            amount: +(c.defaultLiters * c.rate).toFixed(2),
+            isAuto: true
+          };
+          ratibLogs.unshift(item);
+          syncRatibDoc('ratib_logs', item);
+          changed = true;
+        }
+      });
+      if (changed) saveRatibLocal();
+    }
+  }
+
   function quickMarkRatib(customerId, litersVal) {
     const cust = ratibCustomers.find(c => c.id === customerId); if (!cust) return;
     const entryDate = document.getElementById('ratibEntryDate').value || new Date().toISOString().slice(0, 10);
-    const logId = `${customerId}_${entryDate}`, liters = parseFloat(litersVal) || 0, amount = +(liters * cust.rate).toFixed(2);
-    const logItem = { id: logId, customerId, date: entryDate, liters, rate: cust.rate, amount };
+    const logId = `${customerId}_${entryDate}`, liters = parseFloat(litersVal);
+    if (isNaN(liters) || liters < 0) return;
+    const amount = +(liters * cust.rate).toFixed(2);
+    const logItem = { id: logId, customerId, date: entryDate, liters, rate: cust.rate, amount, isAuto: false };
     const idx = ratibLogs.findIndex(l => l.id === logId);
     if (idx > -1) ratibLogs[idx] = logItem; else ratibLogs.unshift(logItem);
     saveRatibLocal(); syncRatibDoc('ratib_logs', logItem); populateRatibMonths(); renderRatibDashboard();
     showToast(liters > 0 ? `✅ ${cust.name}: ${toMarathiDigits(liters)} लि. नोंद झाले!` : `❌ ${cust.name}: खाडा (० लि.) नोंद झाले`);
   }
 
+  function changeTodayRatibLiters(customerId) {
+    const cust = ratibCustomers.find(c => c.id === customerId); if (!cust) return;
+    const entryDate = document.getElementById('ratibEntryDate').value || new Date().toISOString().slice(0, 10);
+    const curLog = ratibLogs.find(l => l.id === `${customerId}_${entryDate}`);
+    const curVal = curLog ? curLog.liters : cust.defaultLiters;
+    const input = prompt(`${cust.name} — फक्त आज (${formatMarathiDate(entryDate)}) किती लिटर दूध घातले ते टाका (उदा. 1.5 किंवा 2):`, curVal);
+    if (input === null) return;
+    const newLiters = parseFloat(input);
+    if (isNaN(newLiters) || newLiters < 0) {
+      alert('कृपया योग्य लिटर प्रमाण टाका.');
+      return;
+    }
+    quickMarkRatib(customerId, newLiters);
+  }
   function renderRatibDashboard() {
     const ym = document.getElementById('ratibMonthFilter').value || new Date().toISOString().slice(0, 7);
     const entryDate = document.getElementById('ratibEntryDate').value || new Date().toISOString().slice(0, 10);
+
+    ensureAutoDailyRatib(ym, entryDate);
+
     const monthLogs = ratibLogs.filter(l => l.date && l.date.startsWith(ym));
     let totL = 0, totAmt = 0; monthLogs.forEach(l => { totL += l.liters; totAmt += l.amount; });
     document.getElementById('ratibTotalLiters').innerText = `${toMarathiDigits(totL.toFixed(2))} लि.`;
@@ -2590,36 +2649,43 @@
       const cLiters = cLogs.reduce((s, x) => s + x.liters, 0), cBill = cLogs.reduce((s, x) => s + x.amount, 0);
       const cPaid = ratibPayments.filter(p => p.customerId === c.id && p.date && p.date.startsWith(ym)).reduce((s, x) => s + x.amount, 0);
       const balance = cBill - cPaid, todayLog = ratibLogs.find(l => l.id === `${c.id}_${entryDate}`);
+      const activeLiters = todayLog ? todayLog.liters : c.defaultLiters;
+      const isKhada = todayLog && todayLog.liters === 0;
+
       return `
-        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px; margin-bottom:10px;">
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:10px;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-            <div>
-              <div style="font-size:15px; font-weight:800; color:#0f172a;">${c.name}</div>
-              <div style="font-size:11.5px; color:#64748b;">रतीब: ${toMarathiDigits(c.defaultLiters)} लि. | दर: ₹${toMarathiDigits(c.rate)}/लि.</div>
+            <div style="cursor:pointer; flex:1;" onclick="openRatibCustomerBill('${c.id}')">
+              <div style="font-size:15.5px; font-weight:800; color:#1e3a8a; text-decoration:underline;">${c.name} <span style="font-size:11px; color:#be185d; text-decoration:none;">(तपशील पहा ↗)</span></div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">नियमित रतीब: ${toMarathiDigits(c.defaultLiters)} लि. | दर: ₹${toMarathiDigits(c.rate)}/लि.</div>
             </div>
-            <div style="text-align:right;">
+            <div style="text-align:right; cursor:pointer;" onclick="openRatibCustomerBill('${c.id}')">
               <div style="font-size:14.5px; font-weight:800; color:#15803d;">बाकी: ₹${toMarathiDigits(balance.toFixed(0))}</div>
               <div style="font-size:11px; color:#475569;">महिना: ${toMarathiDigits(cLiters.toFixed(1))} लि. (₹${toMarathiDigits(cBill.toFixed(0))})</div>
             </div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:9px;">
-            <button type="button" style="padding:8px; border-radius:8px; border:none; font-weight:700; font-size:12.5px; cursor:pointer; background:${todayLog && todayLog.liters > 0 ? '#15803d' : '#e2e8f0'}; color:${todayLog && todayLog.liters > 0 ? '#fff' : '#1e293b'};" onclick="quickMarkRatib('${c.id}', ${c.defaultLiters})">
-              ${todayLog && todayLog.liters > 0 ? `✅ जमा (${toMarathiDigits(todayLog.liters)} लि.)` : `➕ ${toMarathiDigits(c.defaultLiters)} लि. जमा करा`}
+
+          <div style="display:grid; grid-template-columns:1.3fr 1fr 0.9fr; gap:6px; margin-top:10px;">
+            <button type="button" style="padding:8px 6px; border-radius:8px; border:none; font-weight:700; font-size:12px; cursor:pointer; background:${!isKhada ? '#15803d' : '#e2e8f0'}; color:${!isKhada ? '#fff' : '#1e293b'};" onclick="quickMarkRatib('${c.id}', ${c.defaultLiters})">
+              ✅ जमा (${toMarathiDigits(activeLiters)} लि.)
             </button>
-            <button type="button" style="padding:8px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700; font-size:12.5px; cursor:pointer; background:${todayLog && todayLog.liters === 0 ? '#dc2626' : '#f8fafc'}; color:${todayLog && todayLog.liters === 0 ? '#fff' : '#475569'};" onclick="quickMarkRatib('${c.id}', 0)">
-              ${todayLog && todayLog.liters === 0 ? '❌ खाडा नोंदला' : 'खाडा (० लि.)'}
+            <button type="button" style="padding:8px 5px; border-radius:8px; border:1px solid #f59e0b; font-weight:700; font-size:11.5px; cursor:pointer; background:#fffbeb; color:#b45309;" onclick="changeTodayRatibLiters('${c.id}')">
+              ⚖️ आज कमी-जास्त
+            </button>
+            <button type="button" style="padding:8px 5px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700; font-size:12px; cursor:pointer; background:${isKhada ? '#dc2626' : '#f8fafc'}; color:${isKhada ? '#fff' : '#475569'};" onclick="quickMarkRatib('${c.id}', 0)">
+              ${isKhada ? '❌ खाडा' : 'खाडा (०)'}
             </button>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px solid #f1f5f9;">
-            <button type="button" class="r-btn" style="color:#be185d;" onclick="openRatibCustomerBill('${c.id}')">🧾 पूर्ण बिल / जमा / WhatsApp</button>
-            <div>
-              <button type="button" class="r-btn" onclick="openAddRatibCustomerModal('${c.id}')">✎</button>
-              <button type="button" class="r-btn del" onclick="deleteRatibCustomer('${c.id}')">🗑️</button>
-            </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:9px; padding-top:8px; border-top:1px solid #f1f5f9;">
+            <button type="button" style="background:#eff6ff; border:1px solid #93c5fd; color:#1d4ed8; padding:5px 10px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;" onclick="openAddRatibCustomerModal('${c.id}')">बदल करा</button>
+            <button type="button" class="r-btn" style="color:#be185d;" onclick="openRatibCustomerBill('${c.id}')">🧾 बिल / जमा / WhatsApp</button>
+            <button type="button" class="r-btn del" onclick="deleteRatibCustomer('${c.id}')">🗑️ काढा</button>
           </div>
         </div>`;
     }).join('');
   }
+
 
   function openRatibCustomerBill(customerId) {
     activeRatibCustomerId = customerId;

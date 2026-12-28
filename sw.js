@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dudh-hishobh-offline-v20';
+const CACHE_NAME = 'dudh-hishobh-offline-v21';
 const URLS_TO_CACHE = [
   './',
   './index.html',

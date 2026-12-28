@@ -641,6 +641,21 @@
     </div>
   </div>
 </div>
+<!-- सर्व डिलीट आणि सूचनांसाठी ॲपचा स्वतःचा स्वच्छ मराठी पॉपअप बॉक्स -->
+<div class="modal" id="customDialogModal" style="z-index:950;">
+  <div class="modal-box" style="max-width:370px; text-align:center;">
+    <div style="font-size:34px; margin-bottom:6px;" id="cdIcon">⚠️</div>
+    <h3 id="cdTitle" style="font-size:16.5px; color:#0f172a; margin-bottom:8px;">खात्री करा</h3>
+    <p id="cdMessage" style="font-size:13.5px; color:#334155; line-height:1.45; margin-bottom:16px;"></p>
+    <div id="cdConfirmBtns" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" class="btn-submit" id="cdYesBtn" style="background:#dc2626; margin-top:0;">हो, काढा</button>
+      <button type="button" class="btn-submit" id="cdNoBtn" style="background:#64748b; margin-top:0;">रद्द करा</button>
+    </div>
+    <div id="cdAlertBtnWrap" style="display:none;">
+      <button type="button" class="btn-submit" id="cdOkBtn" style="background:#1b6b3a; margin-top:0;">ठीक आहे</button>
+    </div>
+  </div>
+</div>
 
 <!-- Add/Edit Receipt Modal (Camera + Gallery) -->
 <div class="modal" id="receiptModal">
@@ -1115,6 +1130,49 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.style.display = 'none', duration);
   }
+  let pendingConfirmCallback = null;
+
+  function showCustomConfirm(msg, onConfirm, yesLabel = 'हो, काढा') {
+    document.getElementById('cdIcon').innerText = '🗑️';
+    document.getElementById('cdTitle').innerText = 'कृपया खात्री करा';
+    document.getElementById('cdMessage').innerText = msg;
+    document.getElementById('cdYesBtn').innerText = yesLabel;
+    document.getElementById('cdConfirmBtns').style.display = 'grid';
+    document.getElementById('cdAlertBtnWrap').style.display = 'none';
+    pendingConfirmCallback = onConfirm;
+    openModal('customDialogModal');
+  }
+
+  function showCustomAlert(msg) {
+    document.getElementById('cdIcon').innerText = 'ℹ️';
+    document.getElementById('cdTitle').innerText = 'सूचना';
+    document.getElementById('cdMessage').innerText = msg;
+    document.getElementById('cdConfirmBtns').style.display = 'none';
+    document.getElementById('cdAlertBtnWrap').style.display = 'block';
+    openModal('customDialogModal');
+  }
+
+  window.alert = function(msg) {
+    showCustomAlert(msg);
+  };
+
+  document.getElementById('cdYesBtn').onclick = function() {
+    closeModal('customDialogModal');
+    if (typeof pendingConfirmCallback === 'function') {
+      const fn = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      fn();
+    }
+  };
+
+  document.getElementById('cdNoBtn').onclick = function() {
+    pendingConfirmCallback = null;
+    closeModal('customDialogModal');
+  };
+
+  document.getElementById('cdOkBtn').onclick = function() {
+    closeModal('customDialogModal');
+  };
 
   let lastBackPressTime = 0;
   let pushedGuardCount = 0;
@@ -1832,14 +1890,16 @@
     openModal('uchalModal');
   }
 
-  function deleteUchal(id) {
-    if (!confirm('ही दूध उचल नोंद कायमची काढून टाकायची का?')) return;
-    uchals = uchals.filter(u => u.id !== id);
-    localStorage.setItem('dudh_uchals_v1', JSON.stringify(uchals));
-    deleteUchalFromCloud(id);
-    renderAll();
-    showToast('दूध उचल नोंद काढून टाकली');
-  }
+    function deleteUchal(id) {
+    showCustomConfirm('ही दूध उचल नोंद कायमची काढून टाकायची का?', () => {
+      uchals = uchals.filter(u => u.id !== id);
+      localStorage.setItem('dudh_uchals_v1', JSON.stringify(uchals));
+      deleteUchalFromCloud(id);
+      renderAll();
+      showToast('दूध उचल नोंद काढून टाकली');
+    });
+    }
+  
 
   /* Feed (Khurak) Functions */
   function openFeedModal() {
@@ -1906,14 +1966,16 @@
     openModal('feedModal');
   }
 
-  function deleteFeed(id) {
-    if (!confirm('ही खुराक नोंद कायमची काढून टाकायची का?')) return;
-    feeds = feeds.filter(f => f.id !== id);
-    localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds));
-    deleteFeedFromCloud(id);
-    renderAll();
-    showToast('खुराक नोंद काढून टाकली');
-  }
+    function deleteFeed(id) {
+    showCustomConfirm('ही खुराक नोंद कायमची काढून टाकायची का?', () => {
+      feeds = feeds.filter(f => f.id !== id);
+      localStorage.setItem('dudh_feeds_v1', JSON.stringify(feeds));
+      deleteFeedFromCloud(id);
+      renderAll();
+      showToast('खुराक नोंद काढून टाकली');
+    });
+    }
+  
 
   /* Milk Receipt Functions */
   function openAddModal() {
@@ -2094,13 +2156,17 @@
     openModal('receiptModal');
   }
 
-  function deleteReceipt(id) {
-    if (!confirm('ही पावती कायमची काढून टाकायची का?')) return;
-    receipts = receipts.filter(r => r.id !== id);
-    localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
-    deleteReceiptFromCloud(id); renderAll();
-    showToast('पावती काढून टाकली');
-  }
+    function deleteReceipt(id) {
+    showCustomConfirm('ही पावती कायमची काढून टाकायची का?', () => {
+      receipts = receipts.filter(r => r.id !== id);
+      saveReceiptsSafely();
+      addToOfflineQueue('receipts', 'delete', id);
+      deleteReceiptFromCloud(id);
+      renderAll();
+      showToast('पावती काढून टाकली');
+    });
+    }
+  
 
   function formatMarathiDate(dateStr) {
     if (!dateStr) return '';
@@ -2675,23 +2741,24 @@
     showToast('✅ रतीब ग्राहक सेव्ह झाला!');
   }
 
-    function deleteRatibCustomer(id) {
-    if (!confirm('हा रतीब ग्राहक आणि त्याच्या सर्व जुन्या नोंदी कायमच्या काढून टाकायच्या का?')) return;
-    const logsToRemove = ratibLogs.filter(l => l.customerId === id);
-    const paysToRemove = ratibPayments.filter(p => p.customerId === id);
-
-    ratibCustomers = ratibCustomers.filter(c => c.id !== id);
-    ratibLogs = ratibLogs.filter(l => l.customerId !== id);
-    ratibPayments = ratibPayments.filter(p => p.customerId !== id);
-
-    saveRatibLocal();
-    deleteRatibDoc('ratib_customers', id);
-    logsToRemove.forEach(l => deleteRatibDoc('ratib_logs', l.id));
-    paysToRemove.forEach(p => deleteRatibDoc('ratib_payments', p.id));
-
-    renderRatibDashboard();
-    showToast('ग्राहक व त्याचा सर्व हिशोब काढून टाकला!');
+      function deleteRatibCustomer(id) {
+    showCustomConfirm('हा रतीब ग्राहक आणि त्याच्या सर्व जुन्या नोंदी कायमच्या काढून टाकायच्या का?', () => {
+      const logsToRemove = ratibLogs.filter(l => l.customerId === id);
+      const paysToRemove = ratibPayments.filter(p => p.customerId === id);
+      ratibCustomers = ratibCustomers.filter(c => c.id !== id);
+      ratibLogs = ratibLogs.filter(l => l.customerId !== id);
+      ratibPayments = ratibPayments.filter(p => p.customerId !== id);
+      saveRatibLocal();
+      deleteRatibDoc('ratib_customers', id);
+      logsToRemove.forEach(l => deleteRatibDoc('ratib_logs', l.id));
+      paysToRemove.forEach(p => deleteRatibDoc('ratib_payments', p.id));
+      renderRatibDashboard();
+      showToast('ग्राहक व त्याचा सर्व हिशोब काढून टाकला!');
+    });
   }
+
+    
+    
 
   
     /* दररोजचे ठरलेले रतीब आपोआप जमा दाखवणे आणि फक्त ज्या दिवशी बदल हवा त्या दिवशी कमी-जास्त करणे */
@@ -2954,12 +3021,17 @@
     document.getElementById('vetModal').scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function deleteVetExpense(id) {
-    if (!confirm('ही खर्च नोंद कायमची काढून टाकायची का?')) return;
-    vetExpenses = vetExpenses.filter(v => v.id !== id);
-    saveVetLocal(); deleteVetFromCloud(id); renderVetList();
-    showToast('खर्च नोंद काढून टाकली');
-  }
+    function deleteVetExpense(id) {
+    showCustomConfirm('ही खर्च नोंद कायमची काढून टाकायची का?', () => {
+      vetExpenses = vetExpenses.filter(v => v.id !== id);
+      saveVetLocal();
+      deleteVetFromCloud(id);
+      renderVetList();
+      showToast('खर्च नोंद काढून टाकली');
+    });
+    }
+  
+  
 
   function renderVetList() {
     const ym = document.getElementById('vetMonthFilter').value || new Date().toISOString().slice(0, 7);

@@ -1971,6 +1971,70 @@
     });
   }
 
+    /* =========================================================
+     OFFLINE-FIRST STORAGE & AUTO-SYNC QUEUE ENGINE
+     ========================================================= */
+  const OFFLINE_QUEUE_KEY = 'dudh_offline_sync_queue_v1';
+
+  function getOfflineQueue() {
+    try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function saveOfflineQueue(q) {
+    try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+  }
+
+  function addToOfflineQueue(collectionName, action, docId, payload = null) {
+    const q = getOfflineQueue().filter(x => !(x.col === collectionName && String(x.id) === String(docId)));
+    q.push({ col: collectionName, action, id: String(docId), data: payload, ts: Date.now() });
+    saveOfflineQueue(q);
+  }
+
+  function saveReceiptsSafely() {
+    try {
+      localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
+    } catch (err) {
+      const slimCopy = receipts.map((r, idx) => idx > 25 ? { ...r, image: '' } : r);
+      try { localStorage.setItem('dudh_receipts_v2', JSON.stringify(slimCopy)); } catch (e) {}
+    }
+  }
+
+  async function processOfflineSyncQueue() {
+    if (!navigator.onLine) return;
+    const uRef = getUserDocRef();
+    if (!uRef) return;
+
+    const queue = getOfflineQueue();
+    if (queue.length === 0) return;
+
+    const remaining = [];
+    let syncedCount = 0;
+
+    for (const task of queue) {
+      try {
+        if (task.action === 'set' && task.data) {
+          await uRef.collection(task.col).doc(task.id).set(task.data);
+        } else if (task.action === 'delete') {
+          await uRef.collection(task.col).doc(task.id).delete();
+        }
+        syncedCount++;
+      } catch (e) {
+        remaining.push(task);
+      }
+    }
+
+    saveOfflineQueue(remaining);
+    if (syncedCount > 0) {
+      const syncInfo = document.getElementById('lastSyncInfo');
+      if (syncInfo) syncInfo.innerText = 'लाइव्ह सिंक चालू आहे';
+    }
+  }
+
+  window.addEventListener('online', () => {
+    setTimeout(processOfflineSyncQueue, 1500);
+  });
+
   function saveReceipt() {
     const id = document.getElementById('editId').value || Date.now().toString();
     const item = {
@@ -1988,13 +2052,24 @@
       image: currentImgBase64
     };
     if (!item.date || item.liters <= 0) { alert('कृपया दिनांक आणि लिटर अचूक भरा.'); return; }
+
     const idx = receipts.findIndex(r => r.id === id);
     if (idx > -1) receipts[idx] = item; else receipts.unshift(item);
-    localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
-    syncReceiptToCloud(item);
-    populateMonths(); renderAll(); switchTab('milk'); closeModal('receiptModal');
-    showToast('पावती सेव्ह झाली!');
+
+    saveReceiptsSafely();
+    addToOfflineQueue('receipts', 'set', item.id, item);
+
+    populateMonths();
+    renderAll();
+    switchTab('milk');
+    closeModal('receiptModal');
+    showToast('✅ पावती सेव्ह झाली!');
+
+    if (navigator.onLine && getUserDocRef()) {
+      processOfflineSyncQueue();
+    }
   }
+
 
   function editReceipt(id) {
     const r = receipts.find(x => x.id === id);
@@ -2043,9 +2118,14 @@
       if (period === '11-20') return day >= 11 && day <= 20;
       if (period === '21-31') return day >= 21 && day <= 31;
       return true;
-    }).sort((a, b) => b.date.localeCompare(a.date));
+        }).sort((a, b) => {
+      const dateDiff = b.date.localeCompare(a.date);
+      if (dateDiff !== 0) return dateDiff;
+      const shiftOrder = { 'संध्याकाळ': 2, 'सकाळ': 1 };
+      return (shiftOrder[b.shift] || 0) - (shiftOrder[a.shift] || 0);
+    });
   }
-
+  
   function renderAll() {
     const filteredMilk = filterByMonthAndPeriod(receipts);
     const filteredFeed = filterByMonthAndPeriod(feeds);
@@ -2506,8 +2586,17 @@
         const cloudR = normalizeReceipt(rawData, 0);
         if (cloudR) liveReceipts.push(cloudR);
       });
-      receipts = liveReceipts;
-      localStorage.setItem('dudh_receipts_v2', JSON.stringify(receipts));
+           const pendingIds = new Set(getOfflineQueue().filter(x => x.col === 'receipts' && x.action === 'set').map(x => x.id));
+      const pendingLocalReceipts = receipts.filter(r => pendingIds.has(String(r.id)));
+      const mergedLive = [...pendingLocalReceipts];
+      liveReceipts.forEach(cr => {
+        if (!pendingIds.has(String(cr.id))) mergedLive.push(cr);
+      });
+
+      receipts = mergedLive;
+      saveReceiptsSafely();
+      processOfflineSyncQueue();
+      
       populateMonths(); renderAll();
       const syncInfo = document.getElementById('lastSyncInfo');
       if (syncInfo) syncInfo.innerText = 'लाइव्ह सिंक चालू आहे';

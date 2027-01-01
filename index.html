@@ -475,6 +475,9 @@
       <select id="monthFilter" onchange="saveFilterState(); renderAll();"></select>
       <select id="periodFilter" onchange="saveFilterState(); renderAll();">
         <option value="all">पूर्ण महिना</option>
+                <option value="all">पूर्ण महिना</option>
+        <option value="all_time">📊 एकूण चालू हिशोब (सर्व महिने सलग)</option>
+
         <option value="1-10">१ ते १० तारीख</option>
         <option value="11-20">११ ते २० तारीख</option>
         <option value="21-31">२१ ते अखेर</option>
@@ -2173,24 +2176,28 @@
     const [y, m, d] = dateStr.split('-');
     return `${toMarathiDigits(parseInt(d))} ${marathiMonths[parseInt(m)-1]} ${toMarathiDigits(y)}`;
   }
-
   function filterByMonthAndPeriod(arr) {
     const ym = document.getElementById('monthFilter').value;
     const period = document.getElementById('periodFilter').value;
     return arr.filter(item => {
-      if (!item.date || !item.date.startsWith(ym)) return false;
+      if (!item.date) return false;
+      if (period === 'all_time') return true;
+      if (!item.date.startsWith(ym)) return false;
       const day = parseInt(item.date.split('-')[2]);
       if (period === '1-10') return day >= 1 && day <= 10;
       if (period === '11-20') return day >= 11 && day <= 20;
       if (period === '21-31') return day >= 21 && day <= 31;
       return true;
-        }).sort((a, b) => {
+    }).sort((a, b) => {
       const dateDiff = b.date.localeCompare(a.date);
       if (dateDiff !== 0) return dateDiff;
       const shiftOrder = { 'संध्याकाळ': 2, 'सकाळ': 1 };
       return (shiftOrder[b.shift] || 0) - (shiftOrder[a.shift] || 0);
     });
   }
+
+  
+  
   
   function renderAll() {
     const filteredMilk = filterByMonthAndPeriod(receipts);

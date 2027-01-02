@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="mr" translate="no">
 <head>
+<meta name="google" content="notranslate">
+  
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -412,6 +414,15 @@
     <button class="close-btn" style="color:white;" onclick="closeDrawer()">✕</button>
   </div>
   <div class="drawer-list">
+        <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:8px;">
+      <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">🌐 ॲपची भाषा निवडा (Language):</div>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px;">
+        <button type="button" id="langBtn_mr" onclick="setAppLanguage('mr')" style="padding:7px 4px; border-radius:7px; border:1px solid #cbd5e1; font-size:12px; font-weight:700; cursor:pointer;">मराठी</button>
+        <button type="button" id="langBtn_hi" onclick="setAppLanguage('hi')" style="padding:7px 4px; border-radius:7px; border:1px solid #cbd5e1; font-size:12px; font-weight:700; cursor:pointer;">हिंदी</button>
+        <button type="button" id="langBtn_en" onclick="setAppLanguage('en')" style="padding:7px 4px; border-radius:7px; border:1px solid #cbd5e1; font-size:12px; font-weight:700; cursor:pointer;">English</button>
+      </div>
+    </div>
+
     <button class="drawer-item" id="drawerCloudStatusBtn" style="background:#f0fdf4; border-color:#86efac; color:#166534;" onclick="closeDrawer(); openModal('cloudAuthModal');">
       <span class="cloud-dot" id="cloudDot"></span>
       <span id="cloudStatusText">☁️ क्लाउड लॉगिन</span>
@@ -1124,6 +1135,173 @@
   function toMarathiDigits(num) {
     const map = ['०','१','२','३','४','५','६','७','८','९'];
     return String(num).replace(/\d/g, d => map[d]);
+  }
+  /* =========================================================
+     AUTO DEVICE LANGUAGE + MANUAL SWITCHER (MR / HI / EN)
+     ========================================================= */
+  const I18N_DICT = {
+    hi: {
+      "दूध संकलन व पगार हिशोब": "दूध संकलन व पगार हिसाब",
+      "दूध हिशोब": "दूध हिसाब",
+      "☰ मुख्य मेनू": "☰ मुख्य मेनू",
+      "➕ नवीन दूध पावती जोडा": "➕ नई दूध रसीद जोड़ें",
+      "💸 दूध उचल नोंदवा (पैसे उचल)": "💸 दूध एडवांस / उचल दर्ज करें",
+      "🌾 खुराक नोंद (पेंड / भुसा)": "🌾 पशु आहार / खली दर्ज करें",
+      "🏘️ रतीब / ग्राहक हिशोब": "🏘️ बंधा ग्राहक / दूध हिसाब",
+      "💉 गाईचा दवाखाना / औषध खर्च": "💉 पशु अस्पताल व दवा खर्च",
+      "👤 शेतकरी प्रोफाइल बदला": "👤 किसान प्रोफाइल बदलें",
+      "💾 बॅकअप / ऑटो-रिकव्हरी": "💾 बैकअप / ऑटो-रिकवरी",
+      "पूर्ण महिना": "पूरा महीना",
+      "१ ते १० तारीख": "१ से १० तारीख",
+      "११ ते २० तारीख": "११ से २० तारीख",
+      "२१ ते अखेर": "२१ से आखिर तक",
+      "📊 एकूण चालू हिशोब (सर्व महिने सलग)": "📊 कुल चालू हिसाब (सभी महीने लगातार)",
+      "एकूण दूध": "कुल दूध",
+      "दूध रक्कम": "दूध राशि",
+      "एकूण खुराक": "कुल पशु आहार",
+      "एकूण दूध उचल": "कुल दूध उचल (एडवांस)",
+      "निव्वळ शिल्लक पगार (दूध - खुराक - उचल):": "शुद्ध शेष पगार (दूध - आहार - उचल):",
+      "दूध पावती जोडा": "दूध रसीद जोड़ें",
+      "दूध उचल नोंदवा": "दूध उचल दर्ज करें",
+      "खुराक नोंदवा": "पशु आहार दर्ज करें",
+      "रतीब ग्राहक": "बंधा ग्राहक",
+      "नवीन दूध पावती जोडा": "नई दूध रसीद जोड़ें",
+      "📸 कॅमेऱ्याने काढा": "📸 कैमरे से फोटो लें",
+      "🖼️ गॅलरीमधून निवडा": "🖼️ गैलरी से चुनें",
+      "दिनांक": "दिनांक",
+      "शिफ्ट (वेळ)": "शिफ्ट (समय)",
+      "सकाळ": "सुबह",
+      "संध्याकाळ": "शाम",
+      "दुधाचा प्रकार": "दूध का प्रकार",
+      "गाय": "गाय",
+      "म्हैस": "भैंस",
+      "पावती नं. / खाते नं.": "रसीद नं. / खाता नं.",
+      "दूध (लिटर्स)": "दूध (लीटर)",
+      "फॅट (Fat)": "फैट (Fat)",
+      "एस.एन.एफ (SNF)": "एस.एन.एफ (SNF)",
+      "लॅक्टो (Lacto)": "लैक्टो (Lacto)",
+      "दर (₹ प्रति लिटर)": "दर (₹ प्रति लीटर)",
+      "एकूण जमा रक्कम (₹)": "कुल जमा राशि (₹)",
+      "✅ पावती सेव्ह करा": "✅ रसीद सेव करें",
+      "🔍 पावती पहा": "🔍 रसीद देखें",
+      "✎ बदला": "✎ बदलें",
+      "🗑️ काढा": "🗑️ हटाएं",
+      "कृपया खात्री करा": "कृपया पुष्टि करें",
+      "हो, काढा": "हाँ, हटाएं",
+      "रद्द करा": "रद्द करें",
+      "सूचना": "सूचना",
+      "ठीक आहे": "ठीक है"
+    },
+    en: {
+      "दूध संकलन व पगार हिशोब": "Milk Collection & Ledger",
+      "दूध हिशोब": "Doodh Hishob",
+      "☰ मुख्य मेनू": "☰ Main Menu",
+      "➕ नवीन दूध पावती जोडा": "➕ Add Milk Receipt",
+      "💸 दूध उचल नोंदवा (पैसे उचल)": "💸 Record Milk Advance",
+      "🌾 खुराक नोंद (पेंड / भुसा)": "🌾 Cattle Feed Entry",
+      "🏘️ रतीब / ग्राहक हिशोब": "🏘️ Daily Milk Customers",
+      "💉 गाईचा दवाखाना / औषध खर्च": "💉 Vet & Medicine Expense",
+      "👤 शेतकरी प्रोफाइल बदला": "👤 Edit Farmer Profile",
+      "💾 बॅकअप / ऑटो-रिकव्हरी": "💾 Backup & Recovery",
+      "पूर्ण महिना": "Full Month",
+      "१ ते १० तारीख": "1st to 10th",
+      "११ ते २० तारीख": "11th to 20th",
+      "२१ ते अखेर": "21st to End",
+      "📊 एकूण चालू हिशोब (सर्व महिने सलग)": "📊 Overall Running Balance (All Months)",
+      "एकूण दूध": "Total Milk",
+      "दूध रक्कम": "Milk Amount",
+      "एकूण खुराक": "Total Feed",
+      "एकूण दूध उचल": "Total Advance",
+      "निव्वळ शिल्लक पगार (दूध - खुराक - उचल):": "Net Balance (Milk - Feed - Advance):",
+      "दूध पावती जोडा": "Add Receipt",
+      "दूध उचल नोंदवा": "Add Advance",
+      "खुराक नोंदवा": "Add Feed",
+      "रतीब ग्राहक": "Customers",
+      "नवीन दूध पावती जोडा": "Add New Milk Receipt",
+      "📸 कॅमेऱ्याने काढा": "📸 Take Photo",
+      "🖼️ गॅलरीमधून निवडा": "🖼️ From Gallery",
+      "दिनांक": "Date",
+      "शिफ्ट (वेळ)": "Shift",
+      "सकाळ": "Morning",
+      "संध्याकाळ": "Evening",
+      "दुधाचा प्रकार": "Milk Type",
+      "गाय": "Cow",
+      "म्हैस": "Buffalo",
+      "पावती नं. / खाते नं.": "Slip / Account No.",
+      "दूध (लिटर्स)": "Milk (Liters)",
+      "फॅट (Fat)": "Fat",
+      "एस.एन.एफ (SNF)": "SNF",
+      "लॅक्टो (Lacto)": "Lacto",
+      "दर (₹ प्रति लिटर)": "Rate (₹/Liter)",
+      "एकूण जमा रक्कम (₹)": "Total Amount (₹)",
+      "✅ पावती सेव्ह करा": "✅ Save Receipt",
+      "🔍 पावती पहा": "🔍 View",
+      "✎ बदला": "✎ Edit",
+      "🗑️ काढा": "🗑️ Delete",
+      "कृपया खात्री करा": "Please Confirm",
+      "हो, काढा": "Yes, Delete",
+      "रद्द करा": "Cancel",
+      "सूचना": "Notice",
+      "ठीक आहे": "OK"
+    }
+  };
+
+  function detectDefaultAppLang() {
+    const saved = localStorage.getItem('dudh_app_lang');
+    if (saved && ['mr', 'hi', 'en'].includes(saved)) return saved;
+    const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || 'mr').toLowerCase();
+    if (navLang.startsWith('hi')) return 'hi';
+    if (navLang.startsWith('en')) return 'en';
+    return 'mr';
+  }
+
+  let currentAppLang = detectDefaultAppLang();
+
+  function translateTextNode(node, lang) {
+    if (!node || !node.nodeValue) return;
+    if (!node._origMr) node._origMr = node.nodeValue;
+    const orig = node._origMr;
+    if (lang === 'mr') {
+      if (node.nodeValue !== orig) node.nodeValue = orig;
+      return;
+    }
+    const dict = I18N_DICT[lang];
+    if (!dict) return;
+    let updated = orig;
+    for (const [mrKey, targetVal] of Object.entries(dict)) {
+      if (updated.includes(mrKey)) {
+        updated = updated.split(mrKey).join(targetVal);
+      }
+    }
+    if (node.nodeValue !== updated) node.nodeValue = updated;
+  }
+
+  function applyAppLanguage(rootNode = document.body) {
+    const lang = currentAppLang;
+    document.documentElement.lang = lang;
+    ['mr', 'hi', 'en'].forEach(code => {
+      const btn = document.getElementById('langBtn_' + code);
+      if (btn) {
+        btn.style.background = (code === lang) ? '#1b6b3a' : '#ffffff';
+        btn.style.color = (code === lang) ? '#ffffff' : '#1e293b';
+      }
+    });
+    if (!rootNode) return;
+    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, null, false);
+    let n;
+    while ((n = walker.nextNode())) {
+      const pTag = n.parentElement && n.parentElement.tagName;
+      if (pTag !== 'SCRIPT' && pTag !== 'STYLE') {
+        translateTextNode(n, lang);
+      }
+    }
+  }
+
+  function setAppLanguage(lang) {
+    currentAppLang = lang;
+    localStorage.setItem('dudh_app_lang', lang);
+    applyAppLanguage(document.body);
+    if (typeof renderAll === 'function') renderAll();
   }
 
   function showToast(msg, duration = 3000) {
@@ -2326,6 +2504,8 @@
         </div>
       `).join('');
     }
+        if (typeof applyAppLanguage === 'function') applyAppLanguage(document.body);
+    
   }
 
   let currentZoomLevel = 1;
